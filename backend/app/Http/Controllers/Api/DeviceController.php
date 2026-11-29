@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Models\AuditLog;
 use App\Models\Device;
 use App\Models\DeviceCustodyRecord;
+use App\Services\DeviceNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,9 +48,10 @@ class DeviceController extends CrudController
         if ($response->getStatusCode() === 201) {
             $device = Device::query()->find($response->getData(true)['id'] ?? null);
             if ($device) {
-                $this->createRecord($request, $device, 'assigned', null, null, [
+                $record = $this->createRecord($request, $device, 'assigned', null, null, [
                     'notes' => 'تسليم عند تسجيل الجهاز في النظام.',
                 ]);
+                $this->notifyCustody($request, $device, $record);
             }
         }
 
@@ -66,9 +68,10 @@ class DeviceController extends CrudController
         if ($before && $after && (
             $before->employee !== $after->employee || $before->department !== $after->department
         )) {
-            $this->createRecord($request, $after, 'transferred', $before->employee, $before->department, [
+            $record = $this->createRecord($request, $after, 'transferred', $before->employee, $before->department, [
                 'notes' => 'تعديل من نموذج بيانات الجهاز.',
             ]);
+            $this->notifyCustody($request, $after, $record);
         }
 
         return $response;
@@ -176,10 +179,18 @@ class DeviceController extends CrudController
             return ['device' => $device->fresh(), 'record' => $record];
         });
 
+        // الإشعار بعد إتمام المعاملة حتى لا يُرسل بريد لحركة تم التراجع عنها
+        $this->notifyCustody($request, $result['device'], $result['record']);
+
         return response()->json([
             'device' => $this->toCamel($result['device']->toArray()),
             'record' => $this->toCamel($result['record']->toArray()),
         ]);
+    }
+
+    private function notifyCustody(Request $request, Device $device, DeviceCustodyRecord $record): void
+    {
+        app(DeviceNotificationService::class)->notifyCustody($device, $record, $this->currentUser($request));
     }
 
     /** @param array<string, mixed> $extra */

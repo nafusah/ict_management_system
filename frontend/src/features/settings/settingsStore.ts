@@ -12,6 +12,18 @@ export const useDepartments = () => departmentsStore.useStore((s) => s.items)
 export const useEmployees = () => employeesStore.useStore((s) => s.items)
 export const useAuditLogs = () => auditLogsStore.useStore((s) => s.items)
 
+export type NotificationChannel = 'devices' | 'inks' | 'subscriptions' | 'governance'
+
+export type NotificationEvent =
+  | 'device_assigned'
+  | 'device_transferred'
+  | 'device_returned'
+  | 'ink_dispensed'
+  | 'ink_restocked'
+  | 'ink_low_stock'
+  | 'subscription_changed'
+  | 'subscription_expiring'
+
 export interface GeneralSettingsData {
   orgName: string
   adminName: string
@@ -23,6 +35,11 @@ export interface GeneralSettingsData {
   subscriptionCcEmails?: string[]
   subscriptionAlertDays?: string[]
   subscriptionAlertTime?: string
+  deviceToEmails?: string[]
+  deviceCcEmails?: string[]
+  governanceToEmails?: string[]
+  governanceCcEmails?: string[]
+  notificationEvents?: Partial<Record<NotificationEvent, boolean>>
 }
 
 export async function fetchSettingsFromApi(): Promise<GeneralSettingsData | null> {
@@ -40,7 +57,7 @@ export async function saveSettingsToApi(data: GeneralSettingsData): Promise<Gene
 }
 
 export async function sendTestNotificationEmail(payload: {
-  channel?: 'inks' | 'subscriptions'
+  channel?: NotificationChannel
   to: string[]
   cc: string[]
 }): Promise<{ ok: true; message: string } | { ok: false; error: string }> {

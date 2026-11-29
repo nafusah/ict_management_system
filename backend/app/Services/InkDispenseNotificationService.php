@@ -11,6 +11,7 @@ use App\Models\AppUser;
 use App\Models\Ink;
 use App\Models\InkColor;
 use App\Models\PrinterType;
+use App\Support\NotificationChannels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -38,7 +39,10 @@ class InkDispenseNotificationService
         }
 
         $stored = AppSetting::query()->pluck('value', 'key')->toArray();
-        $to = $this->parseEmails($stored['notification_to_emails'] ?? null);
+        // نسخة الموظف المستلم تُرسل دائماً، أما نسخة فريق تقنية المعلومات فتتبع مفتاح الحدث
+        $to = NotificationChannels::enabled('ink_dispensed', $stored)
+            ? $this->parseEmails($stored['notification_to_emails'] ?? null)
+            : [];
         $normalizedEmployeeEmail = $recipientEmail ? mb_strtolower(trim($recipientEmail)) : '';
         $hasValidEmployeeEmail = $normalizedEmployeeEmail !== '' && filter_var($normalizedEmployeeEmail, FILTER_VALIDATE_EMAIL);
 
@@ -134,6 +138,9 @@ class InkDispenseNotificationService
     public function notifyLowStock(iterable $inks): int
     {
         $stored = AppSetting::query()->pluck('value', 'key')->toArray();
+        if (! NotificationChannels::enabled('ink_low_stock', $stored)) {
+            return 0;
+        }
         $to = $this->parseEmails($stored['notification_to_emails'] ?? null);
         if (empty($to)) {
             return 0;
@@ -199,6 +206,9 @@ class InkDispenseNotificationService
         }
 
         $stored = AppSetting::query()->pluck('value', 'key')->toArray();
+        if (! NotificationChannels::enabled('ink_restocked', $stored)) {
+            return;
+        }
         $to = $this->parseEmails($stored['notification_to_emails'] ?? null);
         if (empty($to)) {
             return;

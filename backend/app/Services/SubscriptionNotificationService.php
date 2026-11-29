@@ -6,6 +6,7 @@ use App\Mail\SubscriptionAlertMail;
 use App\Models\AppSetting;
 use App\Models\AppUser;
 use App\Models\Subscription;
+use App\Support\NotificationChannels;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -18,6 +19,9 @@ class SubscriptionNotificationService
      */
     public function notifyExpiringOrExpired(iterable $subscriptions): int
     {
+        if (! NotificationChannels::enabled('subscription_expiring')) {
+            return 0;
+        }
         [$to, $cc, $orgName] = $this->loadRecipients();
         if (empty($to)) {
             return 0;
@@ -94,6 +98,9 @@ class SubscriptionNotificationService
 
     public function notifyChange(Subscription $sub, string $actionLabel, ?AppUser $performedBy): void
     {
+        if (! NotificationChannels::enabled('subscription_changed')) {
+            return;
+        }
         [$to, $cc, $orgName] = $this->loadRecipients();
         if (empty($to) || ! $sub->end_date) {
             return;

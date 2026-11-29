@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
 use App\Models\AppUser;
 use App\Models\AuditLog;
+use App\Support\NotificationChannels;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -39,6 +40,11 @@ class SettingController extends Controller
             'subscriptionCcEmails' => $this->parseEmailList($stored['subscription_cc_emails'] ?? null),
             'subscriptionAlertDays' => $this->parseWeekdays($stored['subscription_alert_days'] ?? null),
             'subscriptionAlertTime' => $this->normalizeTime($stored['subscription_alert_time'] ?? null),
+            'deviceToEmails' => $this->parseEmailList($stored['device_to_emails'] ?? null),
+            'deviceCcEmails' => $this->parseEmailList($stored['device_cc_emails'] ?? null),
+            'governanceToEmails' => $this->parseEmailList($stored['governance_to_emails'] ?? null),
+            'governanceCcEmails' => $this->parseEmailList($stored['governance_cc_emails'] ?? null),
+            'notificationEvents' => NotificationChannels::events($stored),
         ]);
     }
 
@@ -60,6 +66,16 @@ class SettingController extends Controller
             'subscriptionAlertDays' => ['nullable', 'array'],
             'subscriptionAlertDays.*' => ['required', 'in:sun,mon,tue,wed,thu,fri,sat'],
             'subscriptionAlertTime' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+            'deviceToEmails' => ['nullable', 'array'],
+            'deviceToEmails.*' => ['required', 'email', 'max:255'],
+            'deviceCcEmails' => ['nullable', 'array'],
+            'deviceCcEmails.*' => ['required', 'email', 'max:255'],
+            'governanceToEmails' => ['nullable', 'array'],
+            'governanceToEmails.*' => ['required', 'email', 'max:255'],
+            'governanceCcEmails' => ['nullable', 'array'],
+            'governanceCcEmails.*' => ['required', 'email', 'max:255'],
+            'notificationEvents' => ['nullable', 'array'],
+            'notificationEvents.*' => ['boolean'],
         ]);
 
         $toEmails = $this->normalizeEmails($validated['notificationToEmails'] ?? []);
@@ -81,6 +97,28 @@ class SettingController extends Controller
             'subscription_alert_days' => json_encode($alertDays, JSON_UNESCAPED_UNICODE),
             'subscription_alert_time' => $alertTime,
         ];
+
+        // الحقول الجديدة تُحفظ فقط عند إرسالها، حتى لا تمسحها شاشات أخرى لا ترسلها (مثل الإعدادات العامة)
+        foreach ([
+            'deviceToEmails' => 'device_to_emails',
+            'deviceCcEmails' => 'device_cc_emails',
+            'governanceToEmails' => 'governance_to_emails',
+            'governanceCcEmails' => 'governance_cc_emails',
+        ] as $field => $key) {
+            if ($request->has($field)) {
+                $pairs[$key] = json_encode($this->normalizeEmails($validated[$field] ?? []), JSON_UNESCAPED_UNICODE);
+            }
+        }
+
+        if ($request->has('notificationEvents')) {
+            $events = NotificationChannels::events();
+            foreach (($validated['notificationEvents'] ?? []) as $event => $enabled) {
+                if (array_key_exists($event, NotificationChannels::EVENTS)) {
+                    $events[$event] = (bool) $enabled;
+                }
+            }
+            $pairs[NotificationChannels::EVENTS_KEY] = json_encode($events);
+        }
 
         foreach ($pairs as $key => $value) {
             AppSetting::updateOrCreate(['key' => $key], ['value' => $value]);
@@ -105,7 +143,7 @@ class SettingController extends Controller
     public function sendTestEmail(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'channel' => ['nullable', 'in:inks,subscriptions'],
+            'channel' => ['nullable', 'in:'.implode(',', array_keys(NotificationChannels::CHANNELS))],
             'to' => ['nullable', 'array'],
             'to.*' => ['required', 'email', 'max:255'],
             'cc' => ['nullable', 'array'],
@@ -113,8 +151,7 @@ class SettingController extends Controller
         ]);
 
         $channel = $validated['channel'] ?? 'inks';
-        $toKey = $channel === 'subscriptions' ? 'subscription_to_emails' : 'notification_to_emails';
-        $ccKey = $channel === 'subscriptions' ? 'subscription_cc_emails' : 'notification_cc_emails';
+        [$toKey, $ccKey, $channelLabel] = NotificationChannels::CHANNELS[$channel];
 
         $stored = AppSetting::query()->pluck('value', 'key')->toArray();
 
@@ -134,7 +171,6 @@ class SettingController extends Controller
 
         try {
             $orgName = $stored['org_name'] ?? self::DEFAULTS['org_name'];
-            $channelLabel = $channel === 'subscriptions' ? 'الاشتراكات والتراخيص' : 'الأحبار';
             $body = "مرحباً،\n\nهذه رسالة تجريبية لإشعارات ({$channelLabel}) من نظام إدارة أصول تقنية المعلومات ({$orgName}) عبر Microsoft Graph OAuth 2.0.\n"
                 .'المستلمون (To): '.implode(', ', $to)."\n"
                 .(empty($cc) ? '' : 'نسخة إلى (CC): '.implode(', ', $cc)."\n");

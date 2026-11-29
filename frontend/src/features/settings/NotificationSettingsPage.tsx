@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Clock, Mail, Plus, Send, X } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Clock, Droplets, Info, KeyRound, MonitorSmartphone, Plus, Send, Target, X } from 'lucide-react'
 import { SettingsTabs } from './components/SettingsTabs'
 import { Button, Field, PageHeader, TextInput, Toast, cx } from '../../shared/components/ui'
 import {
@@ -7,6 +8,8 @@ import {
   saveSettingsToApi,
   sendTestNotificationEmail,
   type GeneralSettingsData,
+  type NotificationChannel,
+  type NotificationEvent,
 } from './settingsStore'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -20,6 +23,68 @@ const WEEKDAYS = [
   { id: 'fri', label: 'الجمعة' },
   { id: 'sat', label: 'السبت' },
 ] as const
+
+const CHANNELS: {
+  id: NotificationChannel
+  title: string
+  subtitle: string
+  icon: ReactNode
+  accent: string
+  events: { id: NotificationEvent; label: string; hint: string }[]
+}[] = [
+  {
+    id: 'devices',
+    title: 'إشعارات الأجهزة',
+    subtitle: 'حركات عهدة الأجهزة: التسليم والنقل بين الموظفين والإرجاع للمخزن',
+    icon: <MonitorSmartphone className="size-5" />,
+    accent: 'bg-blue-50 text-blue-700',
+    events: [
+      { id: 'device_assigned', label: 'تسليم جهاز', hint: 'عند تسجيل جهاز جديد وتسليمه لموظف' },
+      { id: 'device_transferred', label: 'نقل عهدة', hint: 'عند نقل جهاز من موظف أو إدارة لأخرى' },
+      { id: 'device_returned', label: 'إرجاع للمخزن', hint: 'عند إرجاع جهاز إلى مخزن تقنية المعلومات' },
+    ],
+  },
+  {
+    id: 'inks',
+    title: 'إشعارات الأحبار',
+    subtitle: 'صرف الأحبار وتوريد المخزون والتنبيه عند النقص',
+    icon: <Droplets className="size-5" />,
+    accent: 'bg-cyan-50 text-cyan-700',
+    events: [
+      { id: 'ink_dispensed', label: 'صرف حبر', hint: 'عند كل عملية صرف (نسخة الموظف المستلم تُرسل دائماً)' },
+      { id: 'ink_restocked', label: 'توريد مخزون', hint: 'عند إضافة كمية جديدة للمخزون' },
+      { id: 'ink_low_stock', label: 'نقص المخزون', hint: 'عند وصول صنف إلى حد التنبيه أو أقل' },
+    ],
+  },
+  {
+    id: 'subscriptions',
+    title: 'إشعارات الاشتراكات والتراخيص',
+    subtitle: 'الاشتراكات الجديدة والتجديدات والتنبيه بقرب الانتهاء أو الانتهاء',
+    icon: <KeyRound className="size-5" />,
+    accent: 'bg-amber-50 text-amber-700',
+    events: [
+      { id: 'subscription_changed', label: 'إضافة / تجديد', hint: 'عند إضافة اشتراك جديد أو تجديده' },
+      { id: 'subscription_expiring', label: 'قرب الانتهاء والانتهاء', hint: 'تنبيهات دورية حسب الجدول أدناه' },
+    ],
+  },
+  {
+    id: 'governance',
+    title: 'إشعارات التخطيط والحوكمة التقنية',
+    subtitle: 'مستلمو إشعارات الأهداف الاستراتيجية والمشاريع التقنية',
+    icon: <Target className="size-5" />,
+    accent: 'bg-violet-50 text-violet-700',
+    events: [],
+  },
+]
+
+type Recipients = Record<NotificationChannel, { to: string[]; cc: string[] }>
+
+const EMPTY_RECIPIENTS: Recipients = {
+  devices: { to: [], cc: [] },
+  inks: { to: [], cc: [] },
+  subscriptions: { to: [], cc: [] },
+  governance: { to: [], cc: [] },
+}
 
 function EmailListInput({
   label,
@@ -106,6 +171,39 @@ function EmailListInput({
   )
 }
 
+function EventToggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string
+  hint: string
+  checked: boolean
+  onChange: (next: boolean) => void
+}) {
+  return (
+    <label
+      className={cx(
+        'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors',
+        checked ? 'border-slate-900 bg-white' : 'border-slate-200 bg-slate-50 text-slate-500',
+      )}
+    >
+      <input
+        type="checkbox"
+        role="switch"
+        className="mt-0.5 size-4 shrink-0 accent-slate-900"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span>
+        <span className="block text-sm font-semibold text-slate-900">{label}</span>
+        <span className="block text-xs text-slate-500">{hint}</span>
+      </span>
+    </label>
+  )
+}
+
 export default function NotificationSettingsPage() {
   const [baseSettings, setBaseSettings] = useState<GeneralSettingsData>({
     orgName: 'إدارة الاتصالات وتقنية المعلومات',
@@ -113,14 +211,12 @@ export default function NotificationSettingsPage() {
     adminEmail: 'it-admin@company.local',
     defaultInkThreshold: 3,
   })
-  const [notificationToEmails, setNotificationToEmails] = useState<string[]>([])
-  const [notificationCcEmails, setNotificationCcEmails] = useState<string[]>([])
-  const [subscriptionToEmails, setSubscriptionToEmails] = useState<string[]>([])
-  const [subscriptionCcEmails, setSubscriptionCcEmails] = useState<string[]>([])
+  const [recipients, setRecipients] = useState<Recipients>(EMPTY_RECIPIENTS)
+  const [events, setEvents] = useState<Partial<Record<NotificationEvent, boolean>>>({})
   const [subscriptionAlertDays, setSubscriptionAlertDays] = useState<string[]>(['sun', 'mon', 'tue', 'wed', 'thu'])
   const [subscriptionAlertTime, setSubscriptionAlertTime] = useState('09:00')
   const [saving, setSaving] = useState(false)
-  const [sendingTestChannel, setSendingTestChannel] = useState<'inks' | 'subscriptions' | null>(null)
+  const [sendingTestChannel, setSendingTestChannel] = useState<NotificationChannel | null>(null)
   const [toast, setToast] = useState<{ message: string; tone: 'green' | 'red' } | null>(null)
 
   useEffect(() => {
@@ -132,19 +228,23 @@ export default function NotificationSettingsPage() {
         adminEmail: remote.adminEmail,
         defaultInkThreshold: remote.defaultInkThreshold,
       })
-      setNotificationToEmails(remote.notificationToEmails ?? [])
-      setNotificationCcEmails(remote.notificationCcEmails ?? [])
-      setSubscriptionToEmails(remote.subscriptionToEmails ?? [])
-      setSubscriptionCcEmails(remote.subscriptionCcEmails ?? [])
+      setRecipients({
+        devices: { to: remote.deviceToEmails ?? [], cc: remote.deviceCcEmails ?? [] },
+        inks: { to: remote.notificationToEmails ?? [], cc: remote.notificationCcEmails ?? [] },
+        subscriptions: { to: remote.subscriptionToEmails ?? [], cc: remote.subscriptionCcEmails ?? [] },
+        governance: { to: remote.governanceToEmails ?? [], cc: remote.governanceCcEmails ?? [] },
+      })
+      setEvents(remote.notificationEvents ?? {})
       setSubscriptionAlertDays(remote.subscriptionAlertDays ?? ['sun', 'mon', 'tue', 'wed', 'thu'])
       setSubscriptionAlertTime(remote.subscriptionAlertTime ?? '09:00')
     })
   }, [])
 
+  const setChannel = (channel: NotificationChannel, field: 'to' | 'cc', next: string[]) =>
+    setRecipients((prev) => ({ ...prev, [channel]: { ...prev[channel], [field]: next } }))
+
   const toggleDay = (dayId: string) => {
-    setSubscriptionAlertDays((prev) =>
-      prev.includes(dayId) ? prev.filter((d) => d !== dayId) : [...prev, dayId],
-    )
+    setSubscriptionAlertDays((prev) => (prev.includes(dayId) ? prev.filter((d) => d !== dayId) : [...prev, dayId]))
   }
 
   const handleSave = async (e: React.FormEvent) => {
@@ -153,10 +253,15 @@ export default function NotificationSettingsPage() {
     try {
       await saveSettingsToApi({
         ...baseSettings,
-        notificationToEmails,
-        notificationCcEmails,
-        subscriptionToEmails,
-        subscriptionCcEmails,
+        deviceToEmails: recipients.devices.to,
+        deviceCcEmails: recipients.devices.cc,
+        notificationToEmails: recipients.inks.to,
+        notificationCcEmails: recipients.inks.cc,
+        subscriptionToEmails: recipients.subscriptions.to,
+        subscriptionCcEmails: recipients.subscriptions.cc,
+        governanceToEmails: recipients.governance.to,
+        governanceCcEmails: recipients.governance.cc,
+        notificationEvents: events,
         subscriptionAlertDays,
         subscriptionAlertTime,
       })
@@ -171,9 +276,8 @@ export default function NotificationSettingsPage() {
     }
   }
 
-  const handleSendTestEmail = async (channel: 'inks' | 'subscriptions') => {
-    const to = channel === 'subscriptions' ? subscriptionToEmails : notificationToEmails
-    const cc = channel === 'subscriptions' ? subscriptionCcEmails : notificationCcEmails
+  const handleSendTestEmail = async (channel: NotificationChannel) => {
+    const { to, cc } = recipients[channel]
     if (to.length === 0) {
       setToast({ message: 'يرجى إضافة بريد واحد على الأقل في المستلمين (To) أولاً.', tone: 'red' })
       return
@@ -181,83 +285,98 @@ export default function NotificationSettingsPage() {
     setSendingTestChannel(channel)
     const res = await sendTestNotificationEmail({ channel, to, cc })
     setSendingTestChannel(null)
-    if (res.ok) {
-      setToast({ message: res.message, tone: 'green' })
-    } else {
-      setToast({ message: res.error, tone: 'red' })
-    }
+    setToast(res.ok ? { message: res.message, tone: 'green' } : { message: res.error, tone: 'red' })
   }
 
   return (
     <div>
       <PageHeader
         title="إعدادات الإشعارات"
-        description="تحديد مستلمي إشعارات البريد الإلكتروني (To / CC) للأحبار والاشتراكات والتراخيص."
+        description="لكل قسم مستلمون خاصون به (To / CC)، ويمكن تشغيل أو إيقاف كل نوع من الإشعارات على حدة."
       />
 
       <SettingsTabs />
 
+      <nav aria-label="أقسام الإشعارات" className="mb-5 flex max-w-4xl flex-wrap gap-2">
+        {CHANNELS.map((c) => (
+          <a
+            key={c.id}
+            href={`#notif-${c.id}`}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <span className={cx('flex size-5 items-center justify-center rounded-full [&_svg]:size-3.5', c.accent)}>{c.icon}</span>
+            {c.title.replace('إشعارات ', '')}
+            <span className="rounded-full bg-slate-100 px-1.5 tabular-nums text-slate-500">{recipients[c.id].to.length}</span>
+          </a>
+        ))}
+      </nav>
+
       <form onSubmit={handleSave} className="max-w-4xl space-y-6">
-        {[
-          {
-            channel: 'inks' as const,
-            title: 'مستلمو إشعارات الأحبار (To / CC)',
-            subtitle: 'تصلهم إشعارات صرف الأحبار وتوريد المخزون ونقص المخزون',
-            to: notificationToEmails,
-            setTo: setNotificationToEmails,
-            cc: notificationCcEmails,
-            setCc: setNotificationCcEmails,
-          },
-          {
-            channel: 'subscriptions' as const,
-            title: 'مستلمو إشعارات الاشتراكات والتراخيص (To / CC)',
-            subtitle: 'تصلهم إشعارات الاشتراكات الجديدة والتجديدات والتنبيهات بقرب الانتهاء أو الانتهاء',
-            to: subscriptionToEmails,
-            setTo: setSubscriptionToEmails,
-            cc: subscriptionCcEmails,
-            setCc: setSubscriptionCcEmails,
-          },
-        ].map((group) => (
-          <section key={group.channel} className="rounded-xl border border-slate-200 bg-white p-6">
+        {CHANNELS.map((channel) => (
+          <section
+            key={channel.id}
+            id={`notif-${channel.id}`}
+            className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6"
+          >
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-                  <Mail className="size-5" />
-                </span>
+                <span className={cx('flex size-10 items-center justify-center rounded-lg', channel.accent)}>{channel.icon}</span>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">{group.title}</h2>
-                  <p className="text-xs text-slate-500">{group.subtitle}</p>
+                  <h2 className="text-base font-bold text-slate-900">{channel.title}</h2>
+                  <p className="text-xs text-slate-500">{channel.subtitle}</p>
                 </div>
               </div>
               <Button
                 type="button"
                 variant="secondary"
-                disabled={sendingTestChannel === group.channel}
-                onClick={() => void handleSendTestEmail(group.channel)}
+                disabled={sendingTestChannel === channel.id}
+                onClick={() => void handleSendTestEmail(channel.id)}
               >
                 <Send className="size-4" />
-                {sendingTestChannel === group.channel ? 'جارٍ الإرسال...' : 'إرسال بريد تجريبي'}
+                {sendingTestChannel === channel.id ? 'جارٍ الإرسال...' : 'إرسال بريد تجريبي'}
               </Button>
             </div>
 
             <div className="grid gap-4">
+              {channel.events.length > 0 ? (
+                <div>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">الإشعارات المفعّلة</span>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {channel.events.map((ev) => (
+                      <EventToggle
+                        key={ev.id}
+                        label={ev.label}
+                        hint={ev.hint}
+                        checked={events[ev.id] ?? true}
+                        onChange={(next) => setEvents((prev) => ({ ...prev, [ev.id]: next }))}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
+                  <Info className="mt-0.5 size-4 shrink-0 text-slate-400" />
+                  لا توجد إشعارات تلقائية لهذا القسم حالياً. احفظ المستلمين الآن ليتم استخدامهم عند تفعيل إشعارات الحوكمة.
+                </p>
+              )}
+
               <EmailListInput
                 label="المستلمون الأساسيون (To)"
                 hint="أضف عناوين البريد الإلكتروني التي تصلها الرسالة مباشرة"
                 placeholder="example@nafusah.com"
-                emails={group.to}
-                onChange={group.setTo}
+                emails={recipients[channel.id].to}
+                onChange={(next) => setChannel(channel.id, 'to', next)}
               />
 
               <EmailListInput
                 label="نسخة إلى (CC)"
                 hint="عناوين البريد الإلكتروني التي تصلها نسخة من الإشعارات"
                 placeholder="cc@nafusah.com"
-                emails={group.cc}
-                onChange={group.setCc}
+                emails={recipients[channel.id].cc}
+                onChange={(next) => setChannel(channel.id, 'cc', next)}
               />
 
-              {group.channel === 'subscriptions' && (
+              {channel.id === 'subscriptions' && (
                 <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                   <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
                     <Clock className="size-4 text-slate-600" />
@@ -307,8 +426,8 @@ export default function NotificationSettingsPage() {
           </section>
         ))}
 
-        <div className="flex items-center justify-end gap-3">
-          <Button type="submit" variant="primary" disabled={saving}>
+        <div className="sticky bottom-4 flex items-center justify-end gap-3">
+          <Button type="submit" variant="primary" disabled={saving} className="shadow-lg">
             {saving ? 'جارٍ الحفظ...' : 'حفظ إعدادات الإشعارات'}
           </Button>
         </div>
