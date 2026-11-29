@@ -27,14 +27,7 @@ function countBy<T>(items: T[], keyOf: (item: T) => string | undefined | null): 
 
 /* ───────────────────────── عناصر التصميم ───────────────────────── */
 
-const AVATAR_TONES = [
-  'bg-indigo-50 text-indigo-700',
-  'bg-sky-50 text-sky-700',
-  'bg-teal-50 text-teal-700',
-  'bg-amber-50 text-amber-700',
-  'bg-rose-50 text-rose-700',
-  'bg-violet-50 text-violet-700',
-]
+const AVATAR_TONE = 'bg-slate-100 text-slate-600'
 
 function initials(name: string) {
   const parts = name
@@ -46,11 +39,6 @@ function initials(name: string) {
   return (parts[0]?.[0] ?? '?') + (parts[1]?.[0] ?? '')
 }
 
-function toneOf(name: string) {
-  let h = 0
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return AVATAR_TONES[h % AVATAR_TONES.length]
-}
 
 /** مربع الأحرف الأولى (مثل قائمة Transactions في التصميم المرجعي). */
 function Avatar({ name, size = 'md', ring }: { name: string; size?: 'sm' | 'md'; ring?: boolean }) {
@@ -61,7 +49,7 @@ function Avatar({ name, size = 'md', ring }: { name: string; size?: 'sm' | 'md';
         'inline-flex shrink-0 items-center justify-center font-bold',
         size === 'sm' ? 'size-8 rounded-full text-[11px]' : 'size-10 rounded-xl text-xs',
         ring && 'ring-2 ring-white',
-        toneOf(name),
+        AVATAR_TONE,
       )}
     >
       {initials(name)}
@@ -78,7 +66,7 @@ function AvatarStack({ names, max = 3 }: { names: string[]; max?: number }) {
         <Avatar key={n} name={n} size="sm" ring />
       ))}
       {rest > 0 && (
-        <span className="inline-flex size-8 items-center justify-center rounded-full bg-teal-500 text-[11px] font-bold text-white ring-2 ring-white">
+        <span className="inline-flex size-8 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-600 ring-2 ring-white">
           +{rest}
         </span>
       )}
@@ -122,7 +110,6 @@ function MetricCard({
   value,
   suffix,
   hint,
-  tint,
   loading,
   footer,
 }: {
@@ -131,18 +118,11 @@ function MetricCard({
   value: number
   suffix?: string
   hint?: string
-  tint: 'indigo' | 'amber' | 'rose'
   loading: boolean
   footer?: ReactNode
 }) {
-  const tints = {
-    indigo: 'from-indigo-50/80 to-white text-indigo-600',
-    amber: 'from-amber-50/90 to-white text-amber-600',
-    rose: 'from-rose-50/80 to-white text-rose-600',
-  }
   return (
-    <div className={cx('card-soft relative flex min-h-[176px] flex-col overflow-hidden bg-gradient-to-br p-6', tints[tint])}>
-      <span className="pointer-events-none absolute -top-8 -left-8 size-28 rounded-full bg-current opacity-[0.06]" />
+    <div className="card-soft flex min-h-[168px] flex-col p-6">
       <div className="flex items-start justify-between">
         <div>
           {loading ? (
@@ -156,14 +136,14 @@ function MetricCard({
           <p className="mt-2 text-sm font-bold text-slate-700">{label}</p>
           {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
         </div>
-        <span className="flex size-10 items-center justify-center rounded-xl bg-white shadow-sm">{icon}</span>
+        <span className="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">{icon}</span>
       </div>
       {footer && <div className="mt-auto pt-4">{footer}</div>}
     </div>
   )
 }
 
-function Bar({ value, max, tone = 'bg-indigo-500' }: { value: number; max: number; tone?: string }) {
+function Bar({ value, max, tone = 'bg-cobalt' }: { value: number; max: number; tone?: string }) {
   return (
     <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
       <div className={cx('h-full rounded-full transition-[width] duration-500', tone)} style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
@@ -203,7 +183,7 @@ function Segmented<T extends string>({
   options: { value: T; label: string }[]
 }) {
   return (
-    <div role="tablist" className="mb-5 flex rounded-2xl bg-slate-100/80 p-1">
+    <div role="tablist" className="mb-5 flex rounded-lg bg-slate-100/80 p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -212,8 +192,8 @@ function Segmented<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'flex-1 rounded-xl px-3 py-1.5 text-xs font-bold transition-all',
-            value === o.value ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600',
+            'flex-1 rounded-md px-3 py-1.5 text-xs font-bold transition-all',
+            value === o.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600',
           )}
         >
           {o.label}
@@ -315,7 +295,7 @@ export default function DeviceStatsSection() {
 
   const deviceName = (d: Device) =>
     canOpenDevice ? (
-      <Link to={`/devices/${d.id}`} className="font-bold text-slate-900 hover:text-indigo-600">
+      <Link to={`/devices/${d.id}`} className="font-bold text-slate-900 hover:text-cobalt">
         {d.name}
       </Link>
     ) : (
@@ -341,7 +321,6 @@ export default function DeviceStatsSection() {
       <div className="grid gap-5 sm:grid-cols-3">
         <MetricCard
           icon={<Building2 className="size-5" />}
-          tint="indigo"
           label="إدارات لديها أجهزة"
           value={realDepts.length}
           hint={realDepts[0] ? `الأعلى: ${realDepts[0].label}` : undefined}
@@ -350,22 +329,20 @@ export default function DeviceStatsSection() {
         />
         <MetricCard
           icon={<Copy className="size-5" />}
-          tint="amber"
           label="موظفون بأجهزة مكررة"
           value={dupEmployees.length}
           hint="أكثر من جهاز من نفس النوع"
           loading={loading}
-          footer={dupEmployees.length > 0 ? <AvatarStack names={dupEmployees} /> : <span className="text-xs font-semibold text-emerald-600">لا يوجد تكرار</span>}
+          footer={dupEmployees.length > 0 ? <AvatarStack names={dupEmployees} /> : <span className="text-xs text-slate-400">لا يوجد تكرار</span>}
         />
         <MetricCard
           icon={<ClipboardX className="size-5" />}
-          tint="rose"
           label="أجهزة بيانات ناقصة"
           value={stats.incomplete.length}
           suffix={devices.length ? `/ ${devices.length}` : undefined}
           hint="تسلسلي أو موقع أو طابق أو مكتب"
           loading={loading}
-          footer={<Bar value={devices.length - stats.incomplete.length} max={devices.length} tone="bg-rose-400" />}
+          footer={<Bar value={devices.length - stats.incomplete.length} max={devices.length} />}
         />
       </div>
 
@@ -383,18 +360,18 @@ export default function DeviceStatsSection() {
               {stats.byDepartment.map((r) => {
                 const open = openDept === r.label
                 return (
-                  <li key={r.label} className={cx('rounded-2xl transition-colors', open ? 'bg-slate-50' : 'hover:bg-slate-50/70')}>
+                  <li key={r.label} className={cx('rounded-lg transition-colors', open ? 'bg-slate-50' : 'hover:bg-slate-50/70')}>
                     <button
                       type="button"
                       aria-expanded={open}
                       onClick={() => setOpenDept(open ? null : r.label)}
-                      className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-start focus-visible:outline-2 focus-visible:outline-indigo-500"
+                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-start focus-visible:outline-2 focus-visible:outline-slate-900"
                     >
                       <Avatar name={r.label} />
                       <div className="min-w-0 flex-1">
                         <div className="mb-1.5 flex items-center justify-between gap-3">
                           <span className="truncate text-sm font-bold text-slate-800">{r.label}</span>
-                          <span className="shrink-0 text-sm font-extrabold text-indigo-600 tabular-nums">{r.value}</span>
+                          <span className="shrink-0 text-sm font-extrabold text-slate-900 tabular-nums">{r.value}</span>
                         </div>
                         <Bar value={r.value} max={deptMax} />
                       </div>
@@ -405,7 +382,7 @@ export default function DeviceStatsSection() {
                         {r.kinds.map((k) => (
                           <span key={k.label} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600 shadow-sm">
                             {k.label}
-                            <span className="rounded-full bg-indigo-50 px-1.5 text-indigo-600 tabular-nums">{k.value}</span>
+                            <span className="rounded-full bg-slate-100 px-1.5 text-slate-700 tabular-nums">{k.value}</span>
                           </span>
                         ))}
                       </div>
@@ -439,7 +416,7 @@ export default function DeviceStatsSection() {
                   <div key={loc.label}>
                     <div className="mb-1.5 flex items-center justify-between text-sm">
                       <span className="font-bold text-slate-800">{loc.label}</span>
-                      <span className="font-extrabold text-indigo-600 tabular-nums">{loc.value}</span>
+                      <span className="font-extrabold text-slate-900 tabular-nums">{loc.value}</span>
                     </div>
                     <Bar value={loc.value} max={stats.byLocation[0].value} />
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -484,7 +461,7 @@ export default function DeviceStatsSection() {
               <tbody>
                 {(showAllDepts ? stats.perEmployee : stats.perEmployee.slice(0, PER_EMPLOYEE_LIMIT)).map((r) => (
                   <tr key={r.dept} className="bg-slate-50/70 transition-colors hover:bg-slate-100/70">
-                    <td className="rounded-s-2xl px-3 py-2.5">
+                    <td className="rounded-s-lg px-3 py-2.5">
                       <span className="flex items-center gap-3">
                         <Avatar name={r.dept} size="sm" />
                         <span className="font-bold text-slate-800">{r.dept}</span>
@@ -501,10 +478,10 @@ export default function DeviceStatsSection() {
                           className={cx(
                             'inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums',
                             r.ratio < 1
-                              ? 'bg-rose-100 text-rose-700'
+                              ? 'bg-red-50 text-red-700'
                               : r.ratio > 3
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-emerald-100 text-emerald-700',
+                                ? 'bg-amber-50 text-amber-800'
+                                : 'bg-slate-100 text-slate-700',
                           )}
                         >
                           {r.ratio.toFixed(1)}
@@ -512,8 +489,8 @@ export default function DeviceStatsSection() {
                         </span>
                       )}
                     </td>
-                    <td className="rounded-e-2xl px-3 py-2.5 tabular-nums">
-                      {r.withoutDevice > 0 ? <span className="font-bold text-rose-600">{r.withoutDevice}</span> : <span className="text-slate-400">0</span>}
+                    <td className="rounded-e-lg px-3 py-2.5 tabular-nums">
+                      {r.withoutDevice > 0 ? <span className="font-bold text-red-700">{r.withoutDevice}</span> : <span className="text-slate-400">0</span>}
                     </td>
                   </tr>
                 ))}
@@ -524,7 +501,7 @@ export default function DeviceStatsSection() {
                 <button
                   type="button"
                   onClick={() => setShowAllDepts((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-4 py-1.5 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-100"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200"
                 >
                   {showAllDepts ? 'عرض أقل' : `عرض كل الإدارات (${stats.perEmployee.length})`}
                   <ChevronDown className={cx('size-3.5 transition-transform', showAllDepts && 'rotate-180')} />
@@ -539,11 +516,11 @@ export default function DeviceStatsSection() {
         {/* أجهزة مكررة */}
         <SoftCard title="أجهزة مكررة لنفس الموظف" subtitle={`${stats.duplicates.length} حالة للمراجعة`}>
           {stats.duplicates.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400">لا يوجد تكرار 👍</p>
+            <p className="py-8 text-center text-sm text-slate-400">لا يوجد تكرار</p>
           ) : (
             <ul className="space-y-1">
               {stats.duplicates.map((r) => (
-                <li key={`${r.employee}-${r.kind}`} className="flex items-start gap-3 rounded-2xl p-2.5 hover:bg-slate-50">
+                <li key={`${r.employee}-${r.kind}`} className="flex items-start gap-3 rounded-lg p-2.5 hover:bg-slate-50">
                   <Avatar name={r.employee} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-slate-900">{r.employee}</p>
@@ -554,7 +531,7 @@ export default function DeviceStatsSection() {
                       ))}
                     </div>
                   </div>
-                  <span className="shrink-0 text-sm font-extrabold text-amber-600">
+                  <span className="shrink-0 text-sm font-bold text-slate-600">
                     {r.list.length} × {r.kind}
                   </span>
                 </li>
@@ -566,11 +543,11 @@ export default function DeviceStatsSection() {
         {/* بيانات ناقصة */}
         <SoftCard title="أجهزة بياناتها ناقصة" subtitle="أكمل البيانات ليسهل تتبع الأجهزة">
           {stats.incomplete.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400">كل البيانات مكتملة 👍</p>
+            <p className="py-8 text-center text-sm text-slate-400">كل البيانات مكتملة</p>
           ) : (
             <ul className="max-h-[420px] space-y-1 overflow-y-auto">
               {stats.incomplete.map(({ device, missing }) => (
-                <li key={device.id} className="flex items-start gap-3 rounded-2xl p-2.5 hover:bg-slate-50">
+                <li key={device.id} className="flex items-start gap-3 rounded-lg p-2.5 hover:bg-slate-50">
                   <Avatar name={kindLabel(device.kind)} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">{deviceName(device)}</p>
@@ -579,13 +556,13 @@ export default function DeviceStatsSection() {
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {missing.map((m) => (
-                        <span key={m} className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-600">
+                        <span key={m} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
                           {m}
                         </span>
                       ))}
                     </div>
                   </div>
-                  <span className="shrink-0 text-sm font-extrabold text-rose-500 tabular-nums">{missing.length}</span>
+                  <span className="shrink-0 text-sm font-bold text-slate-500 tabular-nums">{missing.length}</span>
                 </li>
               ))}
             </ul>
