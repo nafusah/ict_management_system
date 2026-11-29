@@ -35,6 +35,27 @@ export function setupPwa() {
   }
 }
 
+const SNOOZE_KEY = 'it-management:install-prompt-snooze-until'
+const SNOOZE_DAYS = 7
+
+/** هل أجّل المستخدم رسالة التثبيت مؤخراً؟ */
+export function isInstallPromptSnoozed() {
+  try {
+    return Date.now() < Number(localStorage.getItem(SNOOZE_KEY) ?? 0)
+  } catch {
+    return false
+  }
+}
+
+/** تأجيل رسالة التثبيت أسبوعاً. */
+export function snoozeInstallPrompt() {
+  try {
+    localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_DAYS * 24 * 60 * 60 * 1000))
+  } catch {
+    // تجاهل أخطاء التخزين
+  }
+}
+
 /** هل يمكن عرض زر "تثبيت التطبيق"؟ ودالة لتنفيذ التثبيت. */
 export function useInstallApp() {
   const prompt = usePwaStore((s) => s.prompt)

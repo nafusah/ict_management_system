@@ -259,12 +259,11 @@ export default function DeviceStatsSection() {
           staff,
           devices: list.length,
           personal: list.filter((d) => d.classification === 'personal').length,
-          ratio: staff ? list.length / staff : null,
           withoutDevice: Math.max(0, staff - holders),
         }
       })
       .filter((r) => r.devices > 0 || r.staff > 0)
-      .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1))
+      .sort((a, b) => b.devices - a.devices || b.staff - a.staff || a.dept.localeCompare(b.dept, 'ar'))
 
     const groups = new Map<string, Device[]>()
     for (const d of devices) {
@@ -436,7 +435,7 @@ export default function DeviceStatsSection() {
       {/* الأجهزة مقابل الموظفين */}
       <SoftCard
         title="الأجهزة مقابل عدد الموظفين"
-        subtitle="أقل من جهاز لكل موظف = نقص • أكثر من 3 = فائض محتمل"
+        subtitle="مرتبة حسب عدد الأجهزة"
         action={
           <span className="flex size-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
             <Users className="size-5" />
@@ -447,14 +446,13 @@ export default function DeviceStatsSection() {
           <p className="py-8 text-center text-sm text-slate-400">لا توجد بيانات</p>
         ) : (
           <div className="-mx-2 overflow-x-auto">
-            <table className="w-full min-w-[620px] border-separate border-spacing-y-1.5 text-sm">
+            <table className="w-full min-w-[520px] border-separate border-spacing-y-1.5 text-sm">
               <thead>
                 <tr className="text-right text-xs font-semibold text-slate-500">
                   <th className="px-3 pb-1">الإدارة</th>
                   <th className="px-3 pb-1">الموظفون</th>
                   <th className="px-3 pb-1">الأجهزة</th>
                   <th className="px-3 pb-1">شخصي</th>
-                  <th className="px-3 pb-1">جهاز / موظف</th>
                   <th className="px-3 pb-1">بلا أجهزة</th>
                 </tr>
               </thead>
@@ -470,25 +468,6 @@ export default function DeviceStatsSection() {
                     <td className="px-3 py-2.5 tabular-nums text-slate-600">{r.staff}</td>
                     <td className="px-3 py-2.5 font-bold tabular-nums text-slate-900">{r.devices}</td>
                     <td className="px-3 py-2.5 tabular-nums text-slate-600">{r.personal}</td>
-                    <td className="px-3 py-2.5">
-                      {r.ratio === null ? (
-                        <span className="text-xs text-slate-400">لا موظفون مسجلون</span>
-                      ) : (
-                        <span
-                          className={cx(
-                            'inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums',
-                            r.ratio < 1
-                              ? 'bg-red-50 text-red-700'
-                              : r.ratio > 3
-                                ? 'bg-amber-50 text-amber-800'
-                                : 'bg-slate-100 text-slate-700',
-                          )}
-                        >
-                          {r.ratio.toFixed(1)}
-                          {r.ratio < 1 ? ' • نقص' : r.ratio > 3 ? ' • فائض' : ''}
-                        </span>
-                      )}
-                    </td>
                     <td className="rounded-e-lg px-3 py-2.5 tabular-nums">
                       {r.withoutDevice > 0 ? <span className="font-bold text-red-700">{r.withoutDevice}</span> : <span className="text-slate-400">0</span>}
                     </td>

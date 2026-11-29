@@ -37,7 +37,7 @@ import {
   X,
 } from '@phosphor-icons/react'
 import { useAuthStore } from '../features/auth/authStore'
-import { useInstallApp } from '../shared/pwa'
+import { isInstallPromptSnoozed, snoozeInstallPrompt, useInstallApp } from '../shared/pwa'
 import { logout, useAuth, useCurrentPermissions, usePermission } from '../shared/data/auth'
 import { useInkColors, useInkVouchers, useInks, useSubscriptions } from '../shared/data/store'
 import { daysUntilExpiry, getSubscriptionStatus, isLowStock } from '../shared/data/types'
@@ -435,6 +435,19 @@ export default function Layout() {
   const canOpenSubsPage = usePermission(['subscriptions.view', 'subscriptions.manage'])
   const lowStockInks = useMemo(() => inks.filter(isLowStock), [inks])
   const showLowStockAlert = !showLoginLoader && canSeeInkAlerts && lowStockAlertOpen && lowStockInks.length > 0
+
+  // رسالة التثبيت: تظهر عند فتح النظام إذا كان المتصفح يسمح بالتثبيت،
+  // بعد شاشة التحميل وتنبيه نقص الأحبار حتى لا تتراكم النوافذ
+  const [installSnoozed, setInstallSnoozed] = useState(isInstallPromptSnoozed)
+  const showInstallPrompt = canInstall && !installSnoozed && !showLoginLoader && !showLowStockAlert
+  const dismissInstallPrompt = () => {
+    snoozeInstallPrompt()
+    setInstallSnoozed(true)
+  }
+  const acceptInstallPrompt = async () => {
+    const accepted = await install()
+    if (!accepted) dismissInstallPrompt()
+  }
 
   const dismissLowStockAlert = () => {
     sessionStorage.setItem('it-low-stock-alert-seen', '1')
@@ -889,6 +902,29 @@ export default function Layout() {
               )
             })}
           </ul>
+        </div>
+      </Modal>
+
+      <Modal
+        open={showInstallPrompt}
+        onClose={dismissInstallPrompt}
+        size="sm"
+        title="تثبيت النظام على جهازك"
+        footer={
+          <>
+            <Button onClick={dismissInstallPrompt}>لاحقاً</Button>
+            <Button variant="primary" onClick={() => void acceptInstallPrompt()}>
+              <DownloadSimple className="size-4" />
+              تثبيت التطبيق
+            </Button>
+          </>
+        }
+      >
+        <div className="flex items-start gap-4">
+          <img src="/icons/icon-192.png" alt="" className="size-14 shrink-0 rounded-xl" />
+          <p className="text-sm leading-6 text-slate-600">
+            افتح النظام من أيقونة على سطح المكتب وشريط المهام، في نافذة مستقلة بدون شريط المتصفح.
+          </p>
         </div>
       </Modal>
 
