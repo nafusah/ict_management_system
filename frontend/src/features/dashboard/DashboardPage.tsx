@@ -117,7 +117,7 @@ export default function Dashboard() {
       >
         {canDashboardDevices && (
           <HeroCard
-            to={canViewDevices ? '/devices' : undefined}
+            to={canViewDevices ? '/devices' : '/device-stats'}
             svg={Illustrations.devicesHero}
             svgLabel="رسمة مكتب عليه شاشة وكيس وهاتف مكتبي"
             value={devices.length}

@@ -211,7 +211,7 @@ async function runHydration(explicitPerms?: Permission[]) {
     jobs.push(departmentsStore.hydrate())
   }
 
-  if (hasAny('employees.manage', 'settings.manage', 'devices.view', 'devices.manage', 'inks.view', 'inks.manage', 'inks.vouchers.view', 'inks.vouchers.create', 'inks.vouchers.approve', 'strategy.manage', 'projects.manage')) {
+  if (hasAny('employees.manage', 'settings.manage', 'devices.view', 'devices.manage', 'inks.view', 'inks.manage', 'inks.vouchers.view', 'inks.vouchers.create', 'inks.vouchers.approve', 'strategy.manage', 'projects.manage', 'dashboard.devices')) {
     jobs.push(employeesStore.hydrate())
   }
 

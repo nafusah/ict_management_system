@@ -15,6 +15,7 @@ const Dashboard = lazy(() => import('../features/dashboard/DashboardPage'))
 const DeviceTypes = lazy(() => import('../features/dictionary/DeviceTypesPage'))
 const DeviceDetailsPage = lazy(() => import('../features/devices/DeviceDetailsPage'))
 const Devices = lazy(() => import('../features/devices/DevicesPage'))
+const DeviceStatsPage = lazy(() => import('../features/devices/DeviceStatsPage'))
 const InkColors = lazy(() => import('../features/dictionary/InkColorsPage'))
 const PrinterTypes = lazy(() => import('../features/dictionary/PrinterTypesPage'))
 const Inks = lazy(() => import('../features/inks/InksPage'))
@@ -108,6 +109,14 @@ export default function App() {
             element={
               <RequirePermission allow={['devices.view', 'devices.manage']}>
                 <Devices />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="device-stats"
+            element={
+              <RequirePermission allow={['dashboard.devices']}>
+                <DeviceStatsPage />
               </RequirePermission>
             }
           />

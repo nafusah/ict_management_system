@@ -97,7 +97,7 @@ Route::middleware('auth.api')->group(function () {
     Route::put('departments/{department}', [DepartmentController::class, 'update'])->middleware('permission:employees.manage,settings.manage');
     Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->middleware('permission:employees.manage,settings.manage');
 
-    Route::get('employees', [EmployeeController::class, 'index'])->middleware('permission:employees.manage,settings.manage,devices.view,devices.manage,inks.view,inks.manage,inks.vouchers.view,inks.vouchers.create,inks.vouchers.approve,strategy.manage,projects.manage');
+    Route::get('employees', [EmployeeController::class, 'index'])->middleware('permission:employees.manage,settings.manage,devices.view,devices.manage,inks.view,inks.manage,inks.vouchers.view,inks.vouchers.create,inks.vouchers.approve,strategy.manage,projects.manage,dashboard.devices');
     Route::post('employees', [EmployeeController::class, 'store'])->middleware('permission:employees.manage,settings.manage');
     Route::put('employees/{employee}', [EmployeeController::class, 'update'])->middleware('permission:employees.manage,settings.manage');
     Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->middleware('permission:employees.manage,settings.manage');
