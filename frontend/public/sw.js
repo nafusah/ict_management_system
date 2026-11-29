@@ -4,7 +4,7 @@
  * - ملفات /assets (بأسماء مُشفّرة) تُخزَّن وتُقرأ من الذاكرة لتسريع الفتح.
  * - الصفحات: من الشبكة أولاً، ومن آخر نسخة محفوظة عند انقطاع الاتصال.
  */
-const VERSION = 'ict-v1'
+const VERSION = 'ict-v2'
 const SHELL_CACHE = `${VERSION}-shell`
 const ASSET_CACHE = `${VERSION}-assets`
 const SHELL_URLS = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/images/ims_logo.svg']
