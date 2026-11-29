@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
-import { Pill, cx } from '../../../shared/components/ui'
+import { Building2, ChevronDown, ClipboardX, Copy, Users } from 'lucide-react'
+import { cx } from '../../../shared/components/ui'
 import { Skeleton } from '../../../shared/components/Skeleton'
 import { usePermission } from '../../../shared/data/auth'
 import { useDataLoading, useDevices, useDeviceTypes, useEmployees } from '../../../shared/data/store'
@@ -25,101 +25,205 @@ function countBy<T>(items: T[], keyOf: (item: T) => string | undefined | null): 
   )
 }
 
-function StatCard({
-  label,
-  value,
-  note,
-  tone = 'slate',
-  loading,
-}: {
-  label: string
-  value: number
-  note?: ReactNode
-  tone?: 'slate' | 'amber' | 'red'
-  loading: boolean
-}) {
-  const tones = {
-    slate: 'border-slate-200',
-    amber: 'border-amber-300 bg-amber-50/60',
-    red: 'border-red-200 bg-red-50/50',
-  }
+/* ───────────────────────── عناصر التصميم ───────────────────────── */
+
+const AVATAR_TONES = [
+  'bg-indigo-50 text-indigo-700',
+  'bg-sky-50 text-sky-700',
+  'bg-teal-50 text-teal-700',
+  'bg-amber-50 text-amber-700',
+  'bg-rose-50 text-rose-700',
+  'bg-violet-50 text-violet-700',
+]
+
+function initials(name: string) {
+  const parts = name
+    .replace(/^(إدارة|ادارة|قسم)\s+/, '')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w && w !== 'و')
+    .map((w) => (w.length > 3 && w.startsWith('ال') ? w.slice(2) : w.replace(/^و(ال)?/, (m) => (w.length > 4 ? '' : m))))
+  return (parts[0]?.[0] ?? '?') + (parts[1]?.[0] ?? '')
+}
+
+function toneOf(name: string) {
+  let h = 0
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return AVATAR_TONES[h % AVATAR_TONES.length]
+}
+
+/** مربع الأحرف الأولى (مثل قائمة Transactions في التصميم المرجعي). */
+function Avatar({ name, size = 'md', ring }: { name: string; size?: 'sm' | 'md'; ring?: boolean }) {
   return (
-    <div className={cx('rounded-xl border bg-white p-5', tones[tone])}>
-      <p className="text-sm font-medium text-slate-500">{label}</p>
-      {loading ? (
-        <Skeleton className="mt-2 h-9 w-20" />
-      ) : (
-        <p className="mt-1 text-4xl leading-tight font-extrabold tabular-nums text-slate-900">{value}</p>
+    <span
+      title={name}
+      className={cx(
+        'inline-flex shrink-0 items-center justify-center font-bold',
+        size === 'sm' ? 'size-8 rounded-full text-[11px]' : 'size-10 rounded-xl text-xs',
+        ring && 'ring-2 ring-white',
+        toneOf(name),
       )}
-      {note && <div className="mt-1 text-xs text-slate-500">{note}</div>}
+    >
+      {initials(name)}
+    </span>
+  )
+}
+
+function AvatarStack({ names, max = 3 }: { names: string[]; max?: number }) {
+  const shown = names.slice(0, max)
+  const rest = names.length - shown.length
+  return (
+    <div className="flex -space-x-2 space-x-reverse">
+      {shown.map((n) => (
+        <Avatar key={n} name={n} size="sm" ring />
+      ))}
+      {rest > 0 && (
+        <span className="inline-flex size-8 items-center justify-center rounded-full bg-teal-500 text-[11px] font-bold text-white ring-2 ring-white">
+          +{rest}
+        </span>
+      )}
     </div>
   )
 }
 
-function Card({ title, hint, children, className }: { title: string; hint?: string; children: ReactNode; className?: string }) {
+function SoftCard({
+  title,
+  subtitle,
+  action,
+  children,
+  className,
+}: {
+  title?: string
+  subtitle?: string
+  action?: ReactNode
+  children: ReactNode
+  className?: string
+}) {
   return (
-    <section className={cx('rounded-xl border border-slate-200 bg-white', className)}>
-      <header className="border-b border-slate-100 px-5 py-3.5">
-        <h2 className="text-base font-bold text-slate-900">{title}</h2>
-        {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
-      </header>
-      <div className="p-5">{children}</div>
+    <section className={cx('card-soft p-6', className)}>
+      {title && (
+        <header className="mb-5 flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-[17px] font-bold text-slate-900">{title}</h3>
+            {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
+          </div>
+          {action}
+        </header>
+      )}
+      {children}
     </section>
   )
 }
 
-function Bar({ label, value, max, total, sub }: { label: string; value: number; max: number; total: number; sub?: boolean }) {
+/** بطاقة رقم كبير مع خلفية ملوّنة ناعمة (مثل بطاقات Profit / Debt). */
+function MetricCard({
+  icon,
+  label,
+  value,
+  suffix,
+  hint,
+  tint,
+  loading,
+  footer,
+}: {
+  icon: ReactNode
+  label: string
+  value: number
+  suffix?: string
+  hint?: string
+  tint: 'indigo' | 'amber' | 'rose'
+  loading: boolean
+  footer?: ReactNode
+}) {
+  const tints = {
+    indigo: 'from-indigo-50/80 to-white text-indigo-600',
+    amber: 'from-amber-50/90 to-white text-amber-600',
+    rose: 'from-rose-50/80 to-white text-rose-600',
+  }
   return (
-    <div>
-      <div className="mb-1 flex items-center justify-between gap-3 text-sm">
-        <span className={cx('truncate', sub ? 'text-slate-600' : 'font-medium text-slate-800')}>{label}</span>
-        <span className="shrink-0 tabular-nums">
-          <span className="font-bold text-slate-900">{value}</span>
-          <span className="ms-2 text-xs text-slate-400">{total ? Math.round((value / total) * 100) : 0}%</span>
-        </span>
+    <div className={cx('card-soft relative flex min-h-[176px] flex-col overflow-hidden bg-gradient-to-br p-6', tints[tint])}>
+      <span className="pointer-events-none absolute -top-8 -left-8 size-28 rounded-full bg-current opacity-[0.06]" />
+      <div className="flex items-start justify-between">
+        <div>
+          {loading ? (
+            <Skeleton className="h-9 w-16" />
+          ) : (
+            <p className="text-4xl leading-none font-extrabold tracking-tight text-slate-900 tabular-nums">
+              {value}
+              {suffix && <span className="ms-1 text-sm font-semibold text-slate-400">{suffix}</span>}
+            </p>
+          )}
+          <p className="mt-2 text-sm font-bold text-slate-700">{label}</p>
+          {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
+        </div>
+        <span className="flex size-10 items-center justify-center rounded-xl bg-white shadow-sm">{icon}</span>
       </div>
-      <div className={cx('overflow-hidden rounded-full bg-slate-100', sub ? 'h-1.5' : 'h-2.5')}>
-        <div
-          className={cx('h-full rounded-full', sub ? 'bg-cobalt/60' : 'bg-signal')}
-          style={{ width: `${max ? (value / max) * 100 : 0}%` }}
-        />
-      </div>
+      {footer && <div className="mt-auto pt-4">{footer}</div>}
     </div>
   )
 }
 
-function Bars({ rows, empty = 'لا توجد بيانات' }: { rows: Row[]; empty?: string }) {
-  if (rows.length === 0) return <p className="py-6 text-center text-sm text-slate-400">{empty}</p>
-  const max = Math.max(...rows.map((r) => r.value))
-  const total = rows.reduce((s, r) => s + r.value, 0)
+function Bar({ value, max, tone = 'bg-indigo-500' }: { value: number; max: number; tone?: string }) {
   return (
-    <div className="space-y-3">
+    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+      <div className={cx('h-full rounded-full transition-[width] duration-500', tone)} style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
+    </div>
+  )
+}
+
+function DistributionList({ rows, total, empty = 'لا توجد بيانات' }: { rows: Row[]; total: number; empty?: string }) {
+  if (rows.length === 0) return <p className="py-8 text-center text-sm text-slate-400">{empty}</p>
+  const max = rows[0].value
+  return (
+    <ul className="space-y-4">
       {rows.map((r) => (
-        <Bar key={r.label} {...r} max={max} total={total} />
+        <li key={r.label}>
+          <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+            <span className="truncate font-medium text-slate-700">{r.label}</span>
+            <span className="shrink-0 tabular-nums">
+              <span className="font-bold text-slate-900">{r.value}</span>
+              <span className="ms-2 text-xs text-slate-400">{total ? Math.round((r.value / total) * 100) : 0}%</span>
+            </span>
+          </div>
+          <Bar value={r.value} max={max} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** مبدّل تبويبات بشكل الكبسولة (مثل Paid / Received). */
+function Segmented<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T
+  onChange: (v: T) => void
+  options: { value: T; label: string }[]
+}) {
+  return (
+    <div role="tablist" className="mb-5 flex rounded-2xl bg-slate-100/80 p-1">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="tab"
+          aria-selected={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cx(
+            'flex-1 rounded-xl px-3 py-1.5 text-xs font-bold transition-all',
+            value === o.value ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600',
+          )}
+        >
+          {o.label}
+        </button>
       ))}
     </div>
   )
 }
 
-function Table({ headers, children, empty }: { headers: string[]; children: ReactNode[]; empty: string }) {
-  if (children.length === 0) return <p className="py-6 text-center text-sm text-slate-400">{empty}</p>
-  return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="w-full min-w-[560px] text-sm">
-        <thead>
-          <tr className="border-y border-slate-100 bg-slate-50 text-right text-xs font-semibold text-slate-600">
-            {headers.map((h) => (
-              <th key={h} className="px-5 py-2.5">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">{children}</tbody>
-      </table>
-    </div>
-  )
-}
+/* ───────────────────────── القسم ───────────────────────── */
 
 /** قسم إحصائيات الأجهزة في لوحة التحكم (صلاحية dashboard.devices). */
 export default function DeviceStatsSection() {
@@ -129,6 +233,9 @@ export default function DeviceStatsSection() {
   const loading = useDataLoading() && devices.length === 0
   const canOpenDevice = usePermission(['devices.view', 'devices.manage'])
   const [openDept, setOpenDept] = useState<string | null>(null)
+  const [distTab, setDistTab] = useState<'kind' | 'brand' | 'location'>('kind')
+  const [showAllDepts, setShowAllDepts] = useState(false)
+  const PER_EMPLOYEE_LIMIT = 8
 
   const kindLabel = useMemo(() => {
     const map = Object.fromEntries(deviceTypes.map((t) => [t.id, t.label]))
@@ -136,9 +243,6 @@ export default function DeviceStatsSection() {
   }, [deviceTypes])
 
   const stats = useMemo(() => {
-    const personal = devices.filter((d) => d.classification === 'personal').length
-
-    // 5) الإدارات + أنواع الأجهزة داخل كل إدارة
     const byDepartment = countBy(devices, (d) => d.department).map((r) => ({
       ...r,
       kinds: countBy(
@@ -147,22 +251,18 @@ export default function DeviceStatsSection() {
       ),
     }))
 
-    // 6 و 7
     const byKind = countBy(devices, (d) => kindLabel(d.kind))
     const byBrand = countBy(devices, (d) => d.brand)
 
-    // 8) الموقع ثم الطابق
-    const byLocation = countBy(devices, (d) => (d.location ? DEVICE_LOCATIONS[d.location]?.hint ?? d.location : null)).map(
-      (r) => ({
-        ...r,
-        floors: countBy(
-          devices.filter((d) => (d.location ? DEVICE_LOCATIONS[d.location]?.hint ?? d.location : UNSET) === r.label),
-          (d) => (d.floor?.trim() ? `الطابق ${d.floor.trim()}` : 'طابق غير محدد'),
-        ),
-      }),
-    )
+    const locationOf = (d: Device) => (d.location ? DEVICE_LOCATIONS[d.location]?.hint ?? d.location : UNSET)
+    const byLocation = countBy(devices, locationOf).map((r) => ({
+      ...r,
+      floors: countBy(
+        devices.filter((d) => locationOf(d) === r.label),
+        (d) => (d.floor?.trim() ? `الطابق ${d.floor.trim()}` : 'طابق غير محدد'),
+      ),
+    }))
 
-    // 9) الأجهزة مقابل الموظفين في كل إدارة
     const staffByDept = new Map<string, number>()
     for (const e of employees) {
       const k = e.department?.trim() || UNSET
@@ -186,7 +286,6 @@ export default function DeviceStatsSection() {
       .filter((r) => r.devices > 0 || r.staff > 0)
       .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1))
 
-    // 10) موظف لديه أكثر من جهاز من نفس النوع
     const groups = new Map<string, Device[]>()
     for (const d of devices) {
       const emp = d.employee?.trim()
@@ -199,7 +298,6 @@ export default function DeviceStatsSection() {
       .map((list) => ({ employee: list[0].employee.trim(), department: list[0].department, kind: kindLabel(list[0].kind), list }))
       .sort((a, b) => b.list.length - a.list.length || a.employee.localeCompare(b.employee, 'ar'))
 
-    // 11) بيانات ناقصة
     const incomplete = devices
       .map((d) => {
         const missing: string[] = []
@@ -212,204 +310,287 @@ export default function DeviceStatsSection() {
       .filter((r) => r.missing.length > 0)
       .sort((a, b) => b.missing.length - a.missing.length)
 
-    return { personal, byDepartment, byKind, byBrand, byLocation, perEmployee, duplicates, incomplete }
+    return { byDepartment, byKind, byBrand, byLocation, perEmployee, duplicates, incomplete }
   }, [devices, employees, kindLabel])
 
   const deviceName = (d: Device) =>
     canOpenDevice ? (
-      <Link to={`/devices/${d.id}`} className="font-medium text-cobalt hover:underline">
+      <Link to={`/devices/${d.id}`} className="font-bold text-slate-900 hover:text-indigo-600">
         {d.name}
       </Link>
     ) : (
-      <span className="font-medium">{d.name}</span>
+      <span className="font-bold text-slate-900">{d.name}</span>
     )
 
-  const deptMax = Math.max(0, ...stats.byDepartment.map((r) => r.value))
+  const realDepts = stats.byDepartment.filter((r) => r.label !== UNSET)
+  const dupEmployees = Array.from(new Set(stats.duplicates.map((d) => d.employee)))
+  const deptMax = stats.byDepartment[0]?.value ?? 0
 
   return (
-    <section aria-labelledby="device-stats-title" className="flex flex-col gap-6">
-      <div>
-        <h2 id="device-stats-title" className="text-lg font-bold">
-          إحصائيات الأجهزة
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          توزيع الأجهزة على الإدارات والأنواع والمواقع، مع مؤشرات تساعد في اكتشاف النقص والتكرار والبيانات غير المكتملة.
-        </p>
+    <section aria-labelledby="device-stats-title" className="flex flex-col gap-5">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <h2 id="device-stats-title" className="text-xl font-extrabold text-slate-900">
+            إحصائيات الأجهزة
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">التوزيع على الإدارات والأنواع والمواقع، ومؤشرات النقص والتكرار والبيانات غير المكتملة.</p>
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard
+      {/* المؤشرات السريعة */}
+      <div className="grid gap-5 sm:grid-cols-3">
+        <MetricCard
+          icon={<Building2 className="size-5" />}
+          tint="indigo"
           label="إدارات لديها أجهزة"
-          value={stats.byDepartment.filter((r) => r.label !== UNSET).length}
+          value={realDepts.length}
+          hint={realDepts[0] ? `الأعلى: ${realDepts[0].label}` : undefined}
           loading={loading}
-          note={stats.byDepartment[0] ? `الأعلى: ${stats.byDepartment[0].label}` : undefined}
+          footer={<AvatarStack names={realDepts.map((d) => d.label)} />}
         />
-        <StatCard
+        <MetricCard
+          icon={<Copy className="size-5" />}
+          tint="amber"
           label="موظفون بأجهزة مكررة"
-          value={new Set(stats.duplicates.map((d) => d.employee)).size}
+          value={dupEmployees.length}
+          hint="أكثر من جهاز من نفس النوع"
           loading={loading}
-          tone={stats.duplicates.length ? 'amber' : 'slate'}
-          note="أكثر من جهاز من نفس النوع"
+          footer={dupEmployees.length > 0 ? <AvatarStack names={dupEmployees} /> : <span className="text-xs font-semibold text-emerald-600">لا يوجد تكرار</span>}
         />
-        <StatCard
+        <MetricCard
+          icon={<ClipboardX className="size-5" />}
+          tint="rose"
           label="أجهزة بيانات ناقصة"
           value={stats.incomplete.length}
+          suffix={devices.length ? `/ ${devices.length}` : undefined}
+          hint="تسلسلي أو موقع أو طابق أو مكتب"
           loading={loading}
-          tone={stats.incomplete.length ? 'red' : 'slate'}
-          note="تسلسلي أو موقع أو طابق أو مكتب"
+          footer={<Bar value={devices.length - stats.incomplete.length} max={devices.length} tone="bg-rose-400" />}
         />
       </div>
 
-      {/* 5) أكثر الإدارات أجهزة */}
-      <Card title="أكثر الإدارات أجهزة" hint="اضغط على أي إدارة لعرض توزيع أنواع الأجهزة فيها.">
-        {stats.byDepartment.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400">لا توجد أجهزة</p>
-        ) : (
-          <ul className="space-y-1">
-            {stats.byDepartment.map((r) => {
-              const open = openDept === r.label
-              return (
-                <li key={r.label} className={cx('rounded-lg', open && 'bg-slate-50')}>
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpenDept(open ? null : r.label)}
-                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-slate-900"
-                  >
-                    <ChevronDown className={cx('size-4 shrink-0 text-slate-400 transition-transform', open && 'rotate-180')} />
-                    <div className="min-w-0 flex-1">
-                      <Bar label={r.label} value={r.value} max={deptMax} total={devices.length} />
+      <div className="grid gap-5 lg:grid-cols-5">
+        {/* أكثر الإدارات أجهزة */}
+        <SoftCard
+          title="أكثر الإدارات أجهزة"
+          subtitle={`${stats.byDepartment.length} إدارة • اضغط لعرض الأنواع`}
+          className="lg:col-span-3"
+        >
+          {stats.byDepartment.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-400">لا توجد أجهزة</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {stats.byDepartment.map((r) => {
+                const open = openDept === r.label
+                return (
+                  <li key={r.label} className={cx('rounded-2xl transition-colors', open ? 'bg-slate-50' : 'hover:bg-slate-50/70')}>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => setOpenDept(open ? null : r.label)}
+                      className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-start focus-visible:outline-2 focus-visible:outline-indigo-500"
+                    >
+                      <Avatar name={r.label} />
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-1.5 flex items-center justify-between gap-3">
+                          <span className="truncate text-sm font-bold text-slate-800">{r.label}</span>
+                          <span className="shrink-0 text-sm font-extrabold text-indigo-600 tabular-nums">{r.value}</span>
+                        </div>
+                        <Bar value={r.value} max={deptMax} />
+                      </div>
+                      <ChevronDown className={cx('size-4 shrink-0 text-slate-400 transition-transform', open && 'rotate-180')} />
+                    </button>
+                    {open && (
+                      <div className="flex flex-wrap gap-2 px-3 pb-3 ps-16">
+                        {r.kinds.map((k) => (
+                          <span key={k.label} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600 shadow-sm">
+                            {k.label}
+                            <span className="rounded-full bg-indigo-50 px-1.5 text-indigo-600 tabular-nums">{k.value}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </SoftCard>
+
+        {/* التوزيعات بتبويبات */}
+        <SoftCard title="توزيع الأجهزة" subtitle={`${devices.length} جهاز`} className="lg:col-span-2">
+          <Segmented
+            value={distTab}
+            onChange={setDistTab}
+            options={[
+              { value: 'kind', label: 'النوع' },
+              { value: 'brand', label: 'الماركة' },
+              { value: 'location', label: 'الموقع' },
+            ]}
+          />
+          {distTab === 'kind' && <DistributionList rows={stats.byKind} total={devices.length} />}
+          {distTab === 'brand' && <DistributionList rows={stats.byBrand} total={devices.length} />}
+          {distTab === 'location' &&
+            (stats.byLocation.length === 0 ? (
+              <p className="py-8 text-center text-sm text-slate-400">لا توجد بيانات</p>
+            ) : (
+              <div className="space-y-5">
+                {stats.byLocation.map((loc) => (
+                  <div key={loc.label}>
+                    <div className="mb-1.5 flex items-center justify-between text-sm">
+                      <span className="font-bold text-slate-800">{loc.label}</span>
+                      <span className="font-extrabold text-indigo-600 tabular-nums">{loc.value}</span>
                     </div>
-                  </button>
-                  {open && (
-                    <div className="space-y-2.5 px-3 pt-1 pb-4 ps-10">
-                      {r.kinds.map((k) => (
-                        <Bar key={k.label} {...k} max={r.kinds[0]?.value ?? 0} total={r.value} sub />
+                    <Bar value={loc.value} max={stats.byLocation[0].value} />
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {loc.floors.map((f) => (
+                        <span key={f.label} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                          {f.label} • {f.value}
+                        </span>
                       ))}
                     </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </Card>
-
-      {/* 6، 7، 8 */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="حسب نوع الجهاز">
-          <Bars rows={stats.byKind} />
-        </Card>
-        <Card title="حسب الماركة">
-          <Bars rows={stats.byBrand} />
-        </Card>
-        <Card title="حسب الموقع والطابق">
-          {stats.byLocation.length === 0 ? (
-            <p className="py-6 text-center text-sm text-slate-400">لا توجد بيانات</p>
-          ) : (
-            <div className="space-y-5">
-              {stats.byLocation.map((loc) => (
-                <div key={loc.label}>
-                  <Bar
-                    label={loc.label}
-                    value={loc.value}
-                    max={stats.byLocation[0].value}
-                    total={devices.length}
-                  />
-                  <div className="mt-2.5 space-y-2 border-s-2 border-slate-100 ps-3">
-                    {loc.floors.map((f) => (
-                      <Bar key={f.label} {...f} max={loc.floors[0].value} total={loc.value} sub />
-                    ))}
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
+                ))}
+              </div>
+            ))}
+        </SoftCard>
       </div>
 
-      {/* 9) الأجهزة لكل موظف */}
-      <Card
-        title="الأجهزة مقابل عدد الموظفين في كل إدارة"
-        hint="المعدل أقل من 1 يعني أن بعض الموظفين بلا أجهزة (نقص)، وأعلى من 3 قد يشير لفائض يستحق المراجعة."
+      {/* الأجهزة مقابل الموظفين */}
+      <SoftCard
+        title="الأجهزة مقابل عدد الموظفين"
+        subtitle="أقل من جهاز لكل موظف = نقص • أكثر من 3 = فائض محتمل"
+        action={
+          <span className="flex size-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
+            <Users className="size-5" />
+          </span>
+        }
       >
-        <Table
-          headers={['الإدارة', 'الموظفون', 'الأجهزة', 'منها شخصي', 'جهاز لكل موظف', 'موظفون بلا أجهزة']}
-          empty="لا توجد بيانات"
-        >
-          {stats.perEmployee.map((r) => (
-            <tr key={r.dept}>
-              <td className="px-5 py-2.5 font-medium text-slate-800">{r.dept}</td>
-              <td className="px-5 py-2.5 tabular-nums">{r.staff}</td>
-              <td className="px-5 py-2.5 tabular-nums">{r.devices}</td>
-              <td className="px-5 py-2.5 tabular-nums">{r.personal}</td>
-              <td className="px-5 py-2.5">
-                {r.ratio === null ? (
-                  <span className="text-xs text-slate-400">لا يوجد موظفون مسجلون</span>
-                ) : (
-                  <span className="inline-flex items-center gap-2">
-                    <span className="font-bold tabular-nums">{r.ratio.toFixed(1)}</span>
-                    {r.ratio < 1 && <Pill tone="red">نقص</Pill>}
-                    {r.ratio > 3 && <Pill tone="amber">فائض محتمل</Pill>}
-                  </span>
-                )}
-              </td>
-              <td className="px-5 py-2.5 tabular-nums">
-                {r.withoutDevice > 0 ? <span className="font-semibold text-red-700">{r.withoutDevice}</span> : '0'}
-              </td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        {/* 10) أجهزة مكررة */}
-        <Card title="موظفون لديهم أكثر من جهاز من نفس النوع" hint="للمراجعة: قد تكون عهدة زائدة أو جهاز لم يُسجَّل إرجاعه.">
-          <Table headers={['الموظف', 'الإدارة', 'النوع', 'الأجهزة']} empty="لا يوجد تكرار 👍">
-            {stats.duplicates.map((r) => (
-              <tr key={`${r.employee}-${r.kind}`} className="align-top">
-                <td className="px-5 py-2.5 font-medium text-slate-800">{r.employee}</td>
-                <td className="px-5 py-2.5 text-slate-600">{r.department}</td>
-                <td className="px-5 py-2.5">
-                  <Pill tone="amber">
-                    {r.list.length} × {r.kind}
-                  </Pill>
-                </td>
-                <td className="px-5 py-2.5">
-                  <ul className="space-y-0.5">
-                    {r.list.map((d) => (
-                      <li key={d.id}>{deviceName(d)}</li>
-                    ))}
-                  </ul>
-                </td>
-              </tr>
-            ))}
-          </Table>
-        </Card>
-
-        {/* 11) بيانات ناقصة */}
-        <Card title="أجهزة بياناتها ناقصة" hint="أكمل هذه البيانات ليسهل تتبع الأجهزة والوصول إليها.">
-          <Table headers={['الجهاز', 'الإدارة', 'البيانات الناقصة']} empty="كل البيانات مكتملة 👍">
-            {stats.incomplete.map(({ device, missing }) => (
-              <tr key={device.id} className="align-top">
-                <td className="px-5 py-2.5">
-                  {deviceName(device)}
-                  <div className="text-xs text-slate-500">{kindLabel(device.kind)}</div>
-                </td>
-                <td className="px-5 py-2.5 text-slate-600">{device.department || UNSET}</td>
-                <td className="px-5 py-2.5">
-                  <div className="flex flex-wrap gap-1">
-                    {missing.map((m) => (
-                      <span key={m} className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
-                        {m}
+        {stats.perEmployee.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-400">لا توجد بيانات</p>
+        ) : (
+          <div className="-mx-2 overflow-x-auto">
+            <table className="w-full min-w-[620px] border-separate border-spacing-y-1.5 text-sm">
+              <thead>
+                <tr className="text-right text-[11px] font-semibold text-slate-400">
+                  <th className="px-3 pb-1">الإدارة</th>
+                  <th className="px-3 pb-1">الموظفون</th>
+                  <th className="px-3 pb-1">الأجهزة</th>
+                  <th className="px-3 pb-1">شخصي</th>
+                  <th className="px-3 pb-1">جهاز / موظف</th>
+                  <th className="px-3 pb-1">بلا أجهزة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(showAllDepts ? stats.perEmployee : stats.perEmployee.slice(0, PER_EMPLOYEE_LIMIT)).map((r) => (
+                  <tr key={r.dept} className="bg-slate-50/70 transition-colors hover:bg-slate-100/70">
+                    <td className="rounded-s-2xl px-3 py-2.5">
+                      <span className="flex items-center gap-3">
+                        <Avatar name={r.dept} size="sm" />
+                        <span className="font-bold text-slate-800">{r.dept}</span>
                       </span>
-                    ))}
+                    </td>
+                    <td className="px-3 py-2.5 tabular-nums text-slate-600">{r.staff}</td>
+                    <td className="px-3 py-2.5 font-bold tabular-nums text-slate-900">{r.devices}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-slate-600">{r.personal}</td>
+                    <td className="px-3 py-2.5">
+                      {r.ratio === null ? (
+                        <span className="text-xs text-slate-400">لا موظفون مسجلون</span>
+                      ) : (
+                        <span
+                          className={cx(
+                            'inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums',
+                            r.ratio < 1
+                              ? 'bg-rose-100 text-rose-700'
+                              : r.ratio > 3
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-emerald-100 text-emerald-700',
+                          )}
+                        >
+                          {r.ratio.toFixed(1)}
+                          {r.ratio < 1 ? ' • نقص' : r.ratio > 3 ? ' • فائض' : ''}
+                        </span>
+                      )}
+                    </td>
+                    <td className="rounded-e-2xl px-3 py-2.5 tabular-nums">
+                      {r.withoutDevice > 0 ? <span className="font-bold text-rose-600">{r.withoutDevice}</span> : <span className="text-slate-400">0</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {stats.perEmployee.length > PER_EMPLOYEE_LIMIT && (
+              <div className="mt-3 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllDepts((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-4 py-1.5 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-100"
+                >
+                  {showAllDepts ? 'عرض أقل' : `عرض كل الإدارات (${stats.perEmployee.length})`}
+                  <ChevronDown className={cx('size-3.5 transition-transform', showAllDepts && 'rotate-180')} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </SoftCard>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        {/* أجهزة مكررة */}
+        <SoftCard title="أجهزة مكررة لنفس الموظف" subtitle={`${stats.duplicates.length} حالة للمراجعة`}>
+          {stats.duplicates.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-400">لا يوجد تكرار 👍</p>
+          ) : (
+            <ul className="space-y-1">
+              {stats.duplicates.map((r) => (
+                <li key={`${r.employee}-${r.kind}`} className="flex items-start gap-3 rounded-2xl p-2.5 hover:bg-slate-50">
+                  <Avatar name={r.employee} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-slate-900">{r.employee}</p>
+                    <p className="truncate text-xs text-slate-400">{r.department}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+                      {r.list.map((d) => (
+                        <span key={d.id}>{deviceName(d)}</span>
+                      ))}
+                    </div>
                   </div>
-                </td>
-              </tr>
-            ))}
-          </Table>
-        </Card>
+                  <span className="shrink-0 text-sm font-extrabold text-amber-600">
+                    {r.list.length} × {r.kind}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SoftCard>
+
+        {/* بيانات ناقصة */}
+        <SoftCard title="أجهزة بياناتها ناقصة" subtitle="أكمل البيانات ليسهل تتبع الأجهزة">
+          {stats.incomplete.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-400">كل البيانات مكتملة 👍</p>
+          ) : (
+            <ul className="max-h-[420px] space-y-1 overflow-y-auto">
+              {stats.incomplete.map(({ device, missing }) => (
+                <li key={device.id} className="flex items-start gap-3 rounded-2xl p-2.5 hover:bg-slate-50">
+                  <Avatar name={kindLabel(device.kind)} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm">{deviceName(device)}</p>
+                    <p className="truncate text-xs text-slate-400">
+                      {kindLabel(device.kind)} • {device.department || UNSET}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {missing.map((m) => (
+                        <span key={m} className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-600">
+                          {m}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-sm font-extrabold text-rose-500 tabular-nums">{missing.length}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SoftCard>
       </div>
     </section>
   )
