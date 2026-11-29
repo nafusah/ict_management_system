@@ -47,7 +47,7 @@ Route::middleware('auth.api')->group(function () {
 
     // Inks
     Route::get('inks', [InkController::class, 'index'])->middleware('permission:inks.view,inks.manage,dashboard.inks,inks.vouchers.view,inks.vouchers.create,inks.vouchers.approve,reports.inks');
-    Route::get('inks/dispenses', [InkController::class, 'dispenses'])->middleware('permission:inks.view,inks.manage,reports.inks');
+    Route::get('inks/dispenses', [InkController::class, 'dispenses'])->middleware('permission:inks.view,inks.manage,dashboard.inks,reports.inks');
     Route::post('inks/dispense-batch', [InkController::class, 'dispenseBatch'])->middleware('permission:inks.manage');
     Route::post('inks/{id}/dispense', [InkController::class, 'dispense'])->middleware('permission:inks.manage');
     Route::post('inks', [InkController::class, 'store'])->middleware('permission:inks.manage');

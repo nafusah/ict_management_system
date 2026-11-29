@@ -179,7 +179,7 @@ async function runHydration(explicitPerms?: Permission[]) {
     if (hasAny('dictionary.inkColors')) jobs.push(inkColorsStore.hydrate())
   }
 
-  if (hasAny('inks.view', 'inks.manage', 'reports.inks')) {
+  if (hasAny('inks.view', 'inks.manage', 'dashboard.inks', 'reports.inks')) {
     jobs.push(inkDispensesStore.hydrate())
   }
 

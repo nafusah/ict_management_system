@@ -8,6 +8,8 @@ import { usePermission } from '../../shared/data/auth'
 import { useDataLoading, useDevices, useInks, usePrinterTypes, useSubscriptions } from '../../shared/data/store'
 import { getSubscriptionStatus, isLowStock } from '../../shared/data/types'
 import DeviceStatsSection from './components/DeviceStatsSection'
+import InkStatsSection from './components/InkStatsSection'
+import SubscriptionStatsSection from './components/SubscriptionStatsSection'
 
 const cardBase =
   'group block rounded-xl border border-slate-200 bg-white transition-colors ' +
@@ -172,6 +174,8 @@ export default function Dashboard() {
       </section>
 
       {canDashboardDevices && <DeviceStatsSection />}
+      {canDashboardInks && <InkStatsSection />}
+      {canDashboardSubs && <SubscriptionStatsSection />}
 
       {/* {canDashboardDevices && (
         <section aria-labelledby="devices-by-kind">

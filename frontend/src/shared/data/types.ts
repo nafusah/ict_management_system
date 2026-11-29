@@ -172,8 +172,8 @@ export interface EmployeeItem {
 
 export const PERMISSIONS: Record<Permission, { label: string; group: string }> = {
   'dashboard.devices': { label: 'لوحة التحكم: إحصائيات الأجهزة', group: 'لوحة التحكم' },
-  'dashboard.inks': { label: 'لوحة التحكم: إحصائيات الأحبار', group: 'لوحة التحكم' },
-  'dashboard.subscriptions': { label: 'لوحة التحكم: إحصائيات الاشتراكات', group: 'لوحة التحكم' },
+  'dashboard.inks': { label: 'لوحة التحكم: إحصائيات خراطيش الأحبار', group: 'لوحة التحكم' },
+  'dashboard.subscriptions': { label: 'لوحة التحكم: مؤشرات الاشتراكات والتراخيص (KPI)', group: 'لوحة التحكم' },
   'devices.view': { label: 'عرض الأجهزة', group: 'الأجهزة' },
   'devices.manage': { label: 'إدارة الأجهزة (إضافة/تعديل/حذف)', group: 'الأجهزة' },
   'inks.view': { label: 'عرض مخزون الأحبار', group: 'الأحبار' },
