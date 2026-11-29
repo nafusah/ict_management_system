@@ -68,7 +68,7 @@ const NAV_SECTIONS: NavSection[] = [
         icon: DashboardNavIcon,
         permissions: ['dashboard.devices', 'dashboard.inks', 'dashboard.subscriptions'],
       },
-      { to: '/reports', label: 'التقارير', icon: ReportsNavIcon, end: true, permissions: ['reports.print'] },
+      { to: '/reports', label: 'التقارير', icon: ReportsNavIcon, end: true, permissions: ['reports.devices', 'reports.inks', 'reports.subscriptions', 'reports.governance'] },
     ],
   },
   {

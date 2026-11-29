@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * التقارير تُبنى في الواجهة من البيانات المتاحة للمستخدم،
- * لكن كل عملية طباعة تمر من هنا أولاً: يتحقق الخادم من صلاحية reports.print
+ * لكن كل عملية طباعة تمر من هنا أولاً: يتحقق الخادم من صلاحية التقرير المعني (reports.<section>)
  * ويسجل العملية في سجل التدقيق.
  */
 class ReportController extends Controller
@@ -33,6 +33,11 @@ class ReportController extends Controller
 
         /** @var AppUser|null $user */
         $user = $request->attributes->get('app_user');
+
+        // لكل تقرير صلاحية مستقلة: reports.devices / reports.inks / reports.subscriptions / reports.governance
+        if (! $user?->hasPermission('reports.'.$validated['section'])) {
+            return response()->json(['message' => 'ليس لديك صلاحية طباعة هذا التقرير.'], 403);
+        }
 
         $summary = 'طباعة تقرير '.self::SECTIONS[$validated['section']];
         if (! empty($validated['filters'])) {

@@ -219,7 +219,7 @@ export default function Users() {
                       {ALL_PERMISSIONS.every((p) => EXCLUSIVE_PERMISSIONS.includes(p) || u.permissions.includes(p)) ? (
                         <Pill tone="amber">
                           كامل الصلاحيات
-                          {u.permissions.some((p) => EXCLUSIVE_PERMISSIONS.includes(p)) ? ' + طباعة التقارير' : ''}
+                          {u.permissions.some((p) => EXCLUSIVE_PERMISSIONS.includes(p)) ? ' + التقارير' : ''}
                         </Pill>
                       ) : u.permissions.length === 0 ? (
                         <span className="text-xs text-slate-400">بدون صلاحيات</span>

@@ -122,7 +122,10 @@ class DatabaseSeeder extends Seeder
                     'strategy.manage',
                     'projects.view',
                     'projects.manage',
-                    'reports.print',
+                    'reports.devices',
+                    'reports.inks',
+                    'reports.subscriptions',
+                    'reports.governance',
                 ],
             ],
         ] as $row) {

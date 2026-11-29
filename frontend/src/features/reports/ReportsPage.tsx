@@ -81,10 +81,10 @@ function ReportCard({
 
 export default function ReportsPage() {
   const session = useAuth()
-  const canDevices = usePermission(['devices.view', 'devices.manage', 'dashboard.devices'])
-  const canInks = usePermission(['inks.view', 'inks.manage'])
-  const canSubs = usePermission(['subscriptions.view', 'subscriptions.manage', 'dashboard.subscriptions'])
-  const canGov = usePermission(['strategy.view', 'strategy.manage', 'projects.view', 'projects.manage'])
+  const canDevices = usePermission('reports.devices')
+  const canInks = usePermission('reports.inks')
+  const canSubs = usePermission('reports.subscriptions')
+  const canGov = usePermission('reports.governance')
 
   const devices = useDevices()
   const deviceTypes = useDeviceTypes()
@@ -162,7 +162,7 @@ export default function ReportsPage() {
     <>
       <PageHeader
         title="التقارير"
-        description="تقارير قابلة للطباعة لكل قسم من أقسام المنظومة، بترويسة الشركة ومساحة للاعتماد. كل عملية طباعة تُسجَّل في سجل التدقيق."
+        description="تقارير قابلة للطباعة لكل قسم من أقسام المنظومة، بترويسة الشركة ومساحة للاعتماد. يظهر لك فقط التقرير الذي تملك صلاحيته، وكل عملية طباعة تُسجَّل في سجل التدقيق."
         action={
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
             <Lock className="size-3.5" />

@@ -131,7 +131,10 @@ export type Permission =
   | 'strategy.manage'
   | 'projects.view'
   | 'projects.manage'
-  | 'reports.print'
+  | 'reports.devices'
+  | 'reports.inks'
+  | 'reports.subscriptions'
+  | 'reports.governance'
 
 export interface AppUser {
   id: string
@@ -191,11 +194,16 @@ export const PERMISSIONS: Record<Permission, { label: string; group: string }> =
   'strategy.manage': { label: 'إدارة الأهداف الاستراتيجية ومؤشرات الأداء', group: 'التخطيط والحوكمة التقنية' },
   'projects.view': { label: 'عرض المشاريع التقنية', group: 'التخطيط والحوكمة التقنية' },
   'projects.manage': { label: 'إدارة المشاريع (إضافة/تعديل/حذف)', group: 'التخطيط والحوكمة التقنية' },
-  'reports.print': { label: 'طباعة التقارير (صلاحية حصرية)', group: 'التقارير' },
+  'reports.devices': { label: 'تقرير الأجهزة (صلاحية حصرية)', group: 'التقارير' },
+  'reports.inks': { label: 'تقرير الأحبار (صلاحية حصرية)', group: 'التقارير' },
+  'reports.subscriptions': { label: 'تقرير الاشتراكات والتراخيص (صلاحية حصرية)', group: 'التقارير' },
+  'reports.governance': { label: 'تقرير التخطيط والحوكمة التقنية (صلاحية حصرية)', group: 'التقارير' },
 }
 
 /** صلاحيات حصرية: لا يمنحها أو يسحبها إلا من يملكها (يُفرض أيضاً على الخادم). */
-export const EXCLUSIVE_PERMISSIONS: Permission[] = ['reports.print']
+export const REPORT_PERMISSIONS: Permission[] = ['reports.devices', 'reports.inks', 'reports.subscriptions', 'reports.governance']
+
+export const EXCLUSIVE_PERMISSIONS: Permission[] = REPORT_PERMISSIONS
 
 export type SubscriptionCategoryIcon = 'monitor' | 'cloud' | 'security' | 'network' | 'wifi' | 'layers'
 export type SubscriptionCategory = string

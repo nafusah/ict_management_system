@@ -29,7 +29,12 @@ class AppUserController extends CrudController
     }
 
     /** صلاحيات حصرية: لا يمنحها ولا يسحبها إلا من يملكها. */
-    public const EXCLUSIVE_PERMISSIONS = ['reports.print'];
+    public const EXCLUSIVE_PERMISSIONS = [
+        'reports.devices' => 'تقرير الأجهزة',
+        'reports.inks' => 'تقرير الأحبار',
+        'reports.subscriptions' => 'تقرير الاشتراكات',
+        'reports.governance' => 'تقرير التخطيط والحوكمة',
+    ];
 
     /**
      * @param array<int, string> $before
@@ -38,11 +43,11 @@ class AppUserController extends CrudController
     private function guardExclusivePermissions(Request $request, array $before, array $after): ?JsonResponse
     {
         $actor = $this->currentUser($request);
-        foreach (self::EXCLUSIVE_PERMISSIONS as $perm) {
+        foreach (self::EXCLUSIVE_PERMISSIONS as $perm => $label) {
             $changed = in_array($perm, $before, true) !== in_array($perm, $after, true);
             if ($changed && ! $actor?->hasPermission($perm)) {
                 return response()->json([
-                    'message' => 'صلاحية "طباعة التقارير" حصرية، ولا يمنحها أو يسحبها إلا من يملكها.',
+                    'message' => 'صلاحية "'.$label.'" حصرية، ولا يمنحها أو يسحبها إلا من يملكها.',
                 ], 403);
             }
         }

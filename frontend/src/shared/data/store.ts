@@ -166,20 +166,20 @@ async function runHydration(explicitPerms?: Permission[]) {
 
   const jobs: Promise<void>[] = []
 
-  if (hasAny('devices.view', 'devices.manage', 'dashboard.devices')) {
+  if (hasAny('devices.view', 'devices.manage', 'dashboard.devices', 'reports.devices')) {
     jobs.push(devicesStore.hydrate(), deviceTypesStore.hydrate())
   } else if (hasAny('dictionary.deviceTypes')) {
     jobs.push(deviceTypesStore.hydrate())
   }
 
-  if (hasAny('inks.view', 'inks.manage', 'dashboard.inks', 'inks.vouchers.view', 'inks.vouchers.create', 'inks.vouchers.approve')) {
+  if (hasAny('inks.view', 'inks.manage', 'dashboard.inks', 'inks.vouchers.view', 'inks.vouchers.create', 'inks.vouchers.approve', 'reports.inks')) {
     jobs.push(inksStore.hydrate(), printerTypesStore.hydrate(), inkColorsStore.hydrate())
   } else {
     if (hasAny('dictionary.printerTypes', 'dictionary.inkColors')) jobs.push(printerTypesStore.hydrate())
     if (hasAny('dictionary.inkColors')) jobs.push(inkColorsStore.hydrate())
   }
 
-  if (hasAny('inks.view', 'inks.manage')) {
+  if (hasAny('inks.view', 'inks.manage', 'reports.inks')) {
     jobs.push(inkDispensesStore.hydrate())
   }
 
@@ -187,7 +187,7 @@ async function runHydration(explicitPerms?: Permission[]) {
     jobs.push(inkVouchersStore.hydrate())
   }
 
-  if (hasAny('subscriptions.view', 'subscriptions.manage', 'dashboard.subscriptions')) {
+  if (hasAny('subscriptions.view', 'subscriptions.manage', 'dashboard.subscriptions', 'reports.subscriptions')) {
     jobs.push(subscriptionsStore.hydrate())
   }
 
@@ -199,11 +199,11 @@ async function runHydration(explicitPerms?: Permission[]) {
     jobs.push(servicesStore.hydrate(), providersStore.hydrate())
   }
 
-  if (hasAny('dictionary.services', 'subscriptions.view', 'subscriptions.manage', 'dashboard.subscriptions')) {
+  if (hasAny('dictionary.services', 'subscriptions.view', 'subscriptions.manage', 'dashboard.subscriptions', 'reports.subscriptions')) {
     jobs.push(subscriptionCategoriesStore.hydrate())
   }
 
-  if (hasAny('strategy.view', 'strategy.manage', 'projects.view', 'projects.manage')) {
+  if (hasAny('strategy.view', 'strategy.manage', 'projects.view', 'projects.manage', 'reports.governance')) {
     jobs.push(objectivesStore.hydrate(), projectsStore.hydrate())
   }
 

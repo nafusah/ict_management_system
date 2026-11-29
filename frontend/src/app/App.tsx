@@ -186,7 +186,7 @@ export default function App() {
           <Route
             path="reports"
             element={
-              <RequirePermission allow={['reports.print']}>
+              <RequirePermission allow={['reports.devices', 'reports.inks', 'reports.subscriptions', 'reports.governance']}>
                 <ReportsPage />
               </RequirePermission>
             }
