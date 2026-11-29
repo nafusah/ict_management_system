@@ -11,8 +11,7 @@
   --color-signal-hover: #f5b700;
   --color-cobalt: #4059aa;
   --color-cobalt-deep: #1e3a8a;
-  /* إطار التطبيق: خلفية خارجية، لوح المحتوى */
-  --color-canvas: #dfe4ec;
+  /* إطار التطبيق: لون لوح المحتوى */
   --color-panel: #f1f4f8;
 }
 
@@ -156,6 +155,76 @@ dialog.modal-closing::backdrop {
 }
 
 /* Sidebar Spotlight effect */
+@keyframes spotlight-swing-down {
+  0% {
+    transform: perspective(300px) rotateZ(0deg) skewY(0deg);
+  }
+  40% {
+    transform: perspective(300px) rotateZ(-3.5deg) skewY(-3deg);
+  }
+  100% {
+    transform: perspective(300px) rotateZ(0deg) skewY(0deg);
+  }
+}
+
+@keyframes spotlight-swing-up {
+  0% {
+    transform: perspective(300px) rotateZ(0deg) skewY(0deg);
+  }
+  40% {
+    transform: perspective(300px) rotateZ(3.5deg) skewY(3deg);
+  }
+  100% {
+    transform: perspective(300px) rotateZ(0deg) skewY(0deg);
+  }
+}
+
+.sidebar-spotlight {
+  position: absolute;
+  inset-inline: 0.5rem;
+  top: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), height 260ms ease, opacity 220ms ease;
+}
+
+.sidebar-spotlight-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  transform-origin: right center;
+  background: linear-gradient(
+    270deg,
+    rgb(252 196 26 / 0.26) 0%,
+    rgb(255 255 255 / 0.11) 42%,
+    rgb(255 255 255 / 0.02) 82%,
+    transparent 100%
+  );
+  clip-path: polygon(100% 18%, 100% 82%, 0% 100%, 0% 0%);
+}
+
+.sidebar-spotlight-swing-down .sidebar-spotlight-beam {
+  animation: spotlight-swing-down 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-spotlight-swing-up .sidebar-spotlight-beam {
+  animation: spotlight-swing-up 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-spotlight-lamp {
+  position: absolute;
+  inset-inline-start: -0.25rem;
+  top: 50%;
+  width: 4px;
+  height: 62%;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fffbeb 0%, #fcc41a 50%, #fffbeb 100%);
+  box-shadow:
+    0 0 12px 2px rgb(252 196 26 / 0.85),
+    0 0 24px 4px rgb(252 196 26 / 0.35);
+}
+
 .illustration svg {
   width: 100%;
   height: 100%;

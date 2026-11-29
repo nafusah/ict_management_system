@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { PageLoader } from './PageLoader'
 import {
   AuditNavIcon,
@@ -192,10 +192,12 @@ function SidebarLink({
         className={({ isActive }) => {
           const active = matchPrefix ? pathname.startsWith(matchPrefix) : isActive
           return cx(
-            'flex items-center gap-3 rounded-xl text-sm transition-colors duration-200',
+            'relative z-10 flex items-center gap-3 rounded-lg text-sm transition-colors duration-300',
             indent ? 'h-9 ps-9 pe-4 text-[13px]' : 'h-10 px-4',
-            'focus-visible:outline-2 focus-visible:outline-white',
-            active ? 'font-bold text-white' : 'text-slate-300 hover:bg-white/[0.06] hover:text-white',
+            'focus-visible:outline-2 focus-visible:outline-signal',
+            active
+              ? 'font-semibold text-white'
+              : 'hover:bg-white/[0.04] hover:text-slate-200',
           )
         }}
       >
@@ -203,12 +205,16 @@ function SidebarLink({
           const active = matchPrefix ? pathname.startsWith(matchPrefix) : isActive
           return (
             <>
+              <span data-active-marker={active ? 'true' : undefined} className="hidden" />
               <Icon
                 active={active}
-                className={cx('shrink-0 transition-all duration-300', indent ? 'size-6' : 'size-7', !active && 'opacity-80')}
+                className={cx(
+                  'relative z-10 shrink-0 transition-all duration-300',
+                  indent ? 'size-6' : 'size-7',
+                  !active && 'opacity-80',
+                )}
               />
-              <span className="min-w-0 truncate">{label}</span>
-              {active && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-white" />}
+              <span className="relative z-10">{label}</span>
             </>
           )
         }}
@@ -220,6 +226,14 @@ function SidebarLink({
 function Sidebar({ onNavigate, onLogout }: { onNavigate?: () => void; onLogout: () => void }) {
   const userPerms = useCurrentPermissions()
   const { pathname } = useLocation()
+  const navRef = useRef<HTMLElement>(null)
+  const prevTopRef = useRef<number | null>(null)
+  const [spot, setSpot] = useState<{ top: number; height: number; visible: boolean }>({
+    top: 0,
+    height: 44,
+    visible: false,
+  })
+  const [swing, setSwing] = useState<'up' | 'down' | null>(null)
 
   const canSee = (item: NavItem) =>
     !item.permissions || item.permissions.some((p) => userPerms.includes(p))
@@ -233,17 +247,69 @@ function Sidebar({ onNavigate, onLogout }: { onNavigate?: () => void; onLogout: 
   const visibleBottom = BOTTOM_NAV.filter(canSee).map((item) =>
     item.matchPrefix === '/dictionary' ? { ...item, to: firstDictRoute } : item,
   )
+  const visibleItemCount = visibleSections.reduce((sum, sec) => sum + sec.items.length, 0)
+
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+
+    const updateSpot = () => {
+      const marker = nav.querySelector<HTMLElement>('[data-active-marker="true"]')
+      const link = marker?.closest('a')
+      if (!link) {
+        setSpot((s) => (s.visible ? { ...s, visible: false } : s))
+        return
+      }
+      const navRect = nav.getBoundingClientRect()
+      const linkRect = link.getBoundingClientRect()
+      const nextTop = linkRect.top - navRect.top + nav.scrollTop
+      const nextHeight = linkRect.height
+
+      if (prevTopRef.current !== null && Math.abs(prevTopRef.current - nextTop) > 2) {
+        setSwing(nextTop > prevTopRef.current ? 'down' : 'up')
+      }
+      prevTopRef.current = nextTop
+      setSpot({ top: nextTop, height: nextHeight, visible: true })
+    }
+
+    updateSpot()
+    window.addEventListener('resize', updateSpot)
+    return () => window.removeEventListener('resize', updateSpot)
+  }, [pathname, visibleItemCount, visibleBottom.length])
+
+  useEffect(() => {
+    if (!swing) return
+    const timer = window.setTimeout(() => setSwing(null), 430)
+    return () => window.clearTimeout(timer)
+  }, [swing])
 
   return (
-    <nav aria-label="القائمة الرئيسية" className="flex h-full flex-col overflow-x-hidden overflow-y-auto bg-slate-900 text-slate-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div className="flex h-[4.5rem] shrink-0 items-center gap-3 px-6">
+    <nav ref={navRef} aria-label="القائمة الرئيسية" className="relative flex h-full flex-col overflow-x-hidden overflow-y-auto bg-slate-900 text-slate-400 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        aria-hidden="true"
+        className={cx(
+          'sidebar-spotlight',
+          swing === 'down' && 'sidebar-spotlight-swing-down',
+          swing === 'up' && 'sidebar-spotlight-swing-up',
+          spot.visible ? 'opacity-100' : 'opacity-0',
+        )}
+        style={{
+          transform: `translateY(${spot.top}px)`,
+          height: `${spot.height}px`,
+        }}
+      >
+        <div className="sidebar-spotlight-beam" />
+        <div className="sidebar-spotlight-lamp" />
+      </div>
+
+      <div className="relative z-10 flex h-[4.5rem] shrink-0 items-center gap-3 px-6">
         <img src="/images/ims_logo_dark_theme.svg" alt="" className="size-10 object-contain" />
         <div className="min-w-0 leading-tight">
           <p className="text-sm font-bold text-white">ICT System</p>
           <p className="truncate text-[11px] text-slate-400">نظام إدارة تقنية المعلومات</p>
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-3 px-3 pt-1 pb-3">
+      <div className="relative z-10 flex flex-1 flex-col gap-3 px-2 pt-1 pb-3">
         {visibleSections.map((section) => (
           <div key={section.id}>
             {section.title && <div className="px-4 pb-1.5 text-[11px] font-bold tracking-wide text-slate-500">{section.title}</div>}
@@ -265,7 +331,7 @@ function Sidebar({ onNavigate, onLogout }: { onNavigate?: () => void; onLogout: 
           </div>
         )}
       </div>
-      <div className="sticky bottom-0 shrink-0 bg-slate-900 px-6 pt-2 pb-6 shadow-[0_-18px_18px_-4px_var(--color-slate-900)]">
+      <div className="sticky bottom-0 z-10 shrink-0 bg-slate-900 px-6 pt-2 pb-6 shadow-[0_-18px_18px_-4px_var(--color-slate-900)]">
         <button
           type="button"
           onClick={onLogout}
@@ -511,7 +577,7 @@ export default function Layout() {
   }, [location.pathname])
 
   return (
-    <div className="relative min-h-screen lg:bg-canvas lg:p-3">
+    <div className="relative min-h-screen lg:bg-slate-900">
       {showLoginLoader ? (
         <div
           role="status"
@@ -539,11 +605,11 @@ export default function Layout() {
           className="auth-veil-enter pointer-events-none fixed inset-0 z-40 bg-white"
         />
       )}
-      {/* الإطار العائم: القائمة الجانبية ولوح المحتوى داخل إطار بزوايا دائرية */}
-      <div className="flex min-h-screen lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[1.75rem] lg:bg-slate-900 lg:shadow-[0_20px_50px_-20px_rgb(15_23_42/0.45)]">
+      {/* ملء الشاشة: قائمة جانبية ثابتة، ولوح المحتوى بزوايا دائرية بجانبها */}
+      <div className="flex min-h-screen">
       <aside
         className={cx(
-          'sticky top-3 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 overflow-hidden rounded-s-[1.75rem] lg:block',
+          'fixed inset-y-0 start-0 z-20 hidden w-64 lg:block',
           showLoginLoader ? 'opacity-0' : 'auth-sidebar-enter',
         )}
       >
@@ -577,10 +643,10 @@ export default function Layout() {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col bg-panel lg:rounded-[1.75rem]">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-panel lg:ms-64 lg:rounded-s-[1.75rem]">
         <header
           className={cx(
-            'sticky top-0 z-30 flex h-16 items-center gap-3 bg-panel/90 px-4 backdrop-blur-md sm:px-6 lg:h-20 lg:rounded-t-[1.75rem] lg:px-8',
+            'sticky top-0 z-30 flex h-16 items-center gap-3 bg-panel/90 px-4 backdrop-blur-md sm:px-6 lg:h-20 lg:rounded-ss-[1.75rem] lg:px-8',
             showLoginLoader ? 'opacity-0' : 'auth-header-enter',
           )}
         >
