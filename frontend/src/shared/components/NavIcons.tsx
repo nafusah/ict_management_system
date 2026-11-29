@@ -85,17 +85,6 @@ export function DevicesNavIcon(props: NavIconProps) {
   )
 }
 
-export function DeviceStatsNavIcon(props: NavIconProps) {
-  return (
-    <StackedCard {...props}>
-      <rect x="4" y="13" width="3.6" height="9" rx="0.9" fill={S} />
-      <rect x="9.2" y="8" width="3.6" height="14" rx="0.9" fill={A} />
-      <rect x="14.4" y="11" width="3.6" height="11" rx="0.9" fill={D} />
-      <rect x="3" y="22.6" width="16" height="1.4" rx="0.7" fill={A} />
-    </StackedCard>
-  )
-}
-
 export function InksNavIcon(props: NavIconProps) {
   return (
     <StackedCard {...props}>

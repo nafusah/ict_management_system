@@ -6,7 +6,6 @@ import {
   CategoriesNavIcon,
   DashboardNavIcon,
   DevicesNavIcon,
-  DeviceStatsNavIcon,
   DictionaryNavIcon,
   EmployeesNavIcon,
   InksNavIcon,
@@ -77,7 +76,6 @@ const NAV_SECTIONS: NavSection[] = [
     title: 'الأجهزة',
     items: [
       { to: '/devices', label: 'الأجهزة', icon: DevicesNavIcon, permissions: ['devices.view', 'devices.manage'] },
-      { to: '/device-stats', label: 'إحصائيات الأجهزة', icon: DeviceStatsNavIcon, end: true, permissions: ['dashboard.devices'] },
     ],
   },
   {

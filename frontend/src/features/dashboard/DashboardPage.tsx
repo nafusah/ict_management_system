@@ -7,6 +7,7 @@ import { Skeleton } from '../../shared/components/Skeleton'
 import { usePermission } from '../../shared/data/auth'
 import { useDataLoading, useDevices, useInks, usePrinterTypes, useSubscriptions } from '../../shared/data/store'
 import { getSubscriptionStatus, isLowStock } from '../../shared/data/types'
+import DeviceStatsSection from './components/DeviceStatsSection'
 
 const cardBase =
   'group block rounded-xl border border-slate-200 bg-white transition-colors ' +
@@ -117,7 +118,7 @@ export default function Dashboard() {
       >
         {canDashboardDevices && (
           <HeroCard
-            to={canViewDevices ? '/devices' : '/device-stats'}
+            to={canViewDevices ? '/devices' : undefined}
             svg={Illustrations.devicesHero}
             svgLabel="رسمة مكتب عليه شاشة وكيس وهاتف مكتبي"
             value={devices.length}
@@ -168,6 +169,8 @@ export default function Dashboard() {
           />
         )}
       </section>
+
+      {canDashboardDevices && <DeviceStatsSection />}
 
       {/* {canDashboardDevices && (
         <section aria-labelledby="devices-by-kind">

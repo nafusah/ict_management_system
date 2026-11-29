@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
-import { PageHeader, Pill, cx } from '../../shared/components/ui'
-import { Skeleton } from '../../shared/components/Skeleton'
-import { usePermission } from '../../shared/data/auth'
-import { useDataLoading, useDevices, useDeviceTypes, useEmployees } from '../../shared/data/store'
-import { DEVICE_KINDS, DEVICE_LOCATIONS } from '../../shared/data/types'
-import type { Device } from '../../shared/data/types'
+import { Pill, cx } from '../../../shared/components/ui'
+import { Skeleton } from '../../../shared/components/Skeleton'
+import { usePermission } from '../../../shared/data/auth'
+import { useDataLoading, useDevices, useDeviceTypes, useEmployees } from '../../../shared/data/store'
+import { DEVICE_KINDS, DEVICE_LOCATIONS } from '../../../shared/data/types'
+import type { Device } from '../../../shared/data/types'
 
 type Row = { label: string; value: number }
 
@@ -121,7 +121,8 @@ function Table({ headers, children, empty }: { headers: string[]; children: Reac
   )
 }
 
-export default function DeviceStatsPage() {
+/** قسم إحصائيات الأجهزة في لوحة التحكم (صلاحية dashboard.devices). */
+export default function DeviceStatsSection() {
   const devices = useDevices()
   const deviceTypes = useDeviceTypes()
   const employees = useEmployees()
@@ -226,20 +227,17 @@ export default function DeviceStatsPage() {
   const deptMax = Math.max(0, ...stats.byDepartment.map((r) => r.value))
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="إحصائيات الأجهزة"
-        description="توزيع الأجهزة على الإدارات والأنواع والمواقع، مع مؤشرات تساعد في اكتشاف النقص والتكرار والبيانات غير المكتملة."
-      />
+    <section aria-labelledby="device-stats-title" className="flex flex-col gap-6">
+      <div>
+        <h2 id="device-stats-title" className="text-lg font-bold">
+          إحصائيات الأجهزة
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          توزيع الأجهزة على الإدارات والأنواع والمواقع، مع مؤشرات تساعد في اكتشاف النقص والتكرار والبيانات غير المكتملة.
+        </p>
+      </div>
 
-      {/* 1) الأرقام السريعة */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="إجمالي الأجهزة"
-          value={devices.length}
-          loading={loading}
-          note={`${stats.personal} شخصي • ${devices.length - stats.personal} جماعي`}
-        />
+      <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="إدارات لديها أجهزة"
           value={stats.byDepartment.filter((r) => r.label !== UNSET).length}
@@ -260,7 +258,7 @@ export default function DeviceStatsPage() {
           tone={stats.incomplete.length ? 'red' : 'slate'}
           note="تسلسلي أو موقع أو طابق أو مكتب"
         />
-      </section>
+      </div>
 
       {/* 5) أكثر الإدارات أجهزة */}
       <Card title="أكثر الإدارات أجهزة" hint="اضغط على أي إدارة لعرض توزيع أنواع الأجهزة فيها.">
@@ -413,6 +411,6 @@ export default function DeviceStatsPage() {
           </Table>
         </Card>
       </div>
-    </div>
+    </section>
   )
 }
