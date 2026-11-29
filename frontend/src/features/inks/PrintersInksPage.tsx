@@ -80,7 +80,7 @@ export default function PrintersInksPage() {
       {dataLoading && printerTypes.length === 0 ? (
         <CardGridSkeleton />
       ) : printerTypes.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+        <div className="surface-card p-10 text-center text-sm text-slate-500">
           لم يتم إضافة أنواع طابعات بعد.
           {canManagePrinterTypes && (
             <>
@@ -94,7 +94,7 @@ export default function PrintersInksPage() {
           )}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+        <div className="surface-card p-10 text-center text-sm text-slate-500">
           لا توجد طابعات تطابق البحث.
         </div>
       ) : (
@@ -109,8 +109,8 @@ export default function PrintersInksPage() {
               <div
                 key={pt.id}
                 className={cx(
-                  'overflow-hidden rounded-xl border bg-white transition-colors',
-                  isOpen ? 'border-slate-900 ring-1 ring-slate-900/10' : 'border-slate-200 hover:border-slate-300',
+                  'overflow-hidden surface-card transition-[border-color,box-shadow]',
+                  isOpen ? 'border-slate-900 ring-1 ring-slate-900/10' : 'hover:shadow-md',
                 )}
               >
                 <button

@@ -66,7 +66,7 @@ export function CardGridSkeleton({ count = 6, className }: { count?: number; cla
       className={cx('grid gap-4 sm:grid-cols-2 xl:grid-cols-3', className)}
     >
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="rounded-xl border border-slate-200 bg-white p-5">
+        <div key={i} className="surface-card p-5">
           <div className="flex items-center gap-3">
             <Skeleton className="size-12 shrink-0 rounded-lg" />
             <div className="flex flex-1 flex-col gap-2">
@@ -101,7 +101,7 @@ export function PageSkeleton() {
         <Skeleton className="h-10 w-24 rounded-full" />
         <Skeleton className="h-10 w-24 rounded-full" />
       </div>
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden surface-card">
         <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
           <Skeleton className="h-3 w-1/2" />
         </div>

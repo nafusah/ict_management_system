@@ -316,7 +316,7 @@ export default function NotificationSettingsPage() {
           <section
             key={channel.id}
             id={`notif-${channel.id}`}
-            className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6"
+            className="scroll-mt-24 surface-card p-6"
           >
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">

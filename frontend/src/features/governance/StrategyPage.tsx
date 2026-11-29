@@ -47,7 +47,7 @@ function ProgressBar({ value, tone }: { value: number; tone: string }) {
 
 function StatTile({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+    <div className="surface-card px-5 py-4">
       <div className="text-xs font-semibold text-slate-500">{label}</div>
       <div className="mt-1 text-3xl font-extrabold tabular-nums">{value}</div>
       {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
@@ -155,7 +155,7 @@ export default function StrategyPage() {
             const count = projectCount[o.id] ?? 0
             const kpis = o.kpis ?? []
             return (
-              <article key={o.id} className="flex flex-col rounded-xl border border-slate-200 bg-white">
+              <article key={o.id} className="flex flex-col surface-card">
                 <header className="flex items-start gap-3 border-b border-slate-100 px-5 py-4">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
                     <Target className="size-5" />

@@ -162,8 +162,8 @@ export default function SubscriptionsSummaryPage() {
             <div
               key={cat}
               className={cx(
-                'overflow-hidden rounded-xl border bg-white transition-colors',
-                isOpen ? 'border-slate-900 ring-1 ring-slate-900/10' : 'border-slate-200 hover:border-slate-300',
+                'overflow-hidden surface-card transition-[border-color,box-shadow]',
+                isOpen ? 'border-slate-900 ring-1 ring-slate-900/10' : 'hover:shadow-md',
               )}
             >
               <button

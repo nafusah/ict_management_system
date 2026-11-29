@@ -120,7 +120,7 @@ export default function AuditLogs() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden surface-card">
         <div className="overflow-x-auto">
           <table className="w-full text-right text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">

@@ -12,9 +12,9 @@ import InkStatsSection from './components/InkStatsSection'
 import SubscriptionStatsSection from './components/SubscriptionStatsSection'
 
 const cardBase =
-  'group block rounded-xl border border-slate-200 bg-white transition-colors ' +
+  'group block surface-card transition-[transform,box-shadow] duration-200 ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900'
-const cardLink = `${cardBase} hover:border-slate-300 hover:bg-slate-50/60`
+const cardLink = `${cardBase} hover:-translate-y-0.5 hover:shadow-md`
 
 function WarningNote({ children }: { children: ReactNode }) {
   return (
@@ -97,7 +97,7 @@ export default function Dashboard() {
 
   if (heroCount === 0) {
     return (
-      <div className="mx-auto my-12 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
+      <div className="mx-auto my-12 max-w-md surface-card p-8 text-center shadow-xs">
         <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
           <ShieldAlert className="size-6" />
         </div>

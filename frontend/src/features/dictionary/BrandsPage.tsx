@@ -114,7 +114,7 @@ function BrandCard({
   onDelete: (item: BrandItem) => void
 }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <section className="overflow-hidden surface-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
         <div className="flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">{icon}</span>

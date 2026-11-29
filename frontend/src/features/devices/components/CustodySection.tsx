@@ -56,7 +56,7 @@ export function CustodySection({
   const inStorage = device.employee === STORAGE_EMPLOYEE
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="custody-title">
+    <section className="surface-card p-5" aria-labelledby="custody-title">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700">

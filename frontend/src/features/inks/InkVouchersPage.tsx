@@ -312,7 +312,7 @@ export default function InkVouchersPage() {
       </div>
 
       {dataLoading && vouchers.length === 0 ? (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden surface-card">
           <ListSkeleton />
         </div>
       ) : rows.length === 0 ? (
@@ -328,7 +328,7 @@ export default function InkVouchersPage() {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden surface-card">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
               <thead>

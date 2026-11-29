@@ -146,7 +146,7 @@ export default function Devices() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden surface-card">
         <div className="relative overflow-x-auto">
           <table className="w-full min-w-[620px] text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500">

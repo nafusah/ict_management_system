@@ -56,7 +56,7 @@ function MiniProgress({ value, delayed }: { value: number; delayed?: boolean }) 
 
 function StatTile({ label, value, tone }: { label: string; value: number; tone?: 'red' }) {
   return (
-    <div className={cx('rounded-xl border bg-white px-5 py-4', tone === 'red' && value > 0 ? 'border-red-200' : 'border-slate-200')}>
+    <div className={cx('surface-card px-5 py-4', tone === 'red' && value > 0 && 'border-red-200')}>
       <div className="text-xs font-semibold text-slate-500">{label}</div>
       <div className={cx('mt-1 text-3xl font-extrabold tabular-nums', tone === 'red' && value > 0 && 'text-red-700')}>{value}</div>
     </div>
@@ -149,7 +149,7 @@ export default function ProjectsPage() {
         <StatTile label="قيد التنفيذ" value={counts.in_progress} />
         <StatTile label="متأخرة" value={counts.delayed} tone="red" />
         <StatTile label="مكتملة" value={counts.completed} />
-        <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+        <div className="surface-card px-5 py-4">
           <div className="text-xs font-semibold text-slate-500">إجمالي الميزانيات</div>
           <div className="mt-2 text-xl font-extrabold tabular-nums">{formatMoney(totalBudget)}</div>
         </div>
@@ -196,7 +196,7 @@ export default function ProjectsPage() {
         )}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden surface-card">
         <div className="relative overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500">

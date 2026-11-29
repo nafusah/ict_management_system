@@ -10,7 +10,7 @@ export default function PrinterInksDetailPage() {
 
   if (!id || !exists) {
     return (
-      <div className="mx-auto my-12 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center">
+      <div className="mx-auto my-12 max-w-md surface-card p-8 text-center">
         <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
           <Printer className="size-6" />
         </div>

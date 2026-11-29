@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { PageLoader } from './PageLoader'
 import {
   AuditNavIcon,
@@ -192,12 +192,10 @@ function SidebarLink({
         className={({ isActive }) => {
           const active = matchPrefix ? pathname.startsWith(matchPrefix) : isActive
           return cx(
-            'relative z-10 flex items-center gap-3 rounded-lg text-sm transition-colors duration-300',
+            'flex items-center gap-3 rounded-xl text-sm transition-colors duration-200',
             indent ? 'h-9 ps-9 pe-4 text-[13px]' : 'h-10 px-4',
-            'focus-visible:outline-2 focus-visible:outline-signal',
-            active
-              ? 'font-semibold text-white'
-              : 'hover:bg-white/[0.04] hover:text-slate-200',
+            'focus-visible:outline-2 focus-visible:outline-white',
+            active ? 'font-bold text-white' : 'text-slate-300 hover:bg-white/[0.06] hover:text-white',
           )
         }}
       >
@@ -205,16 +203,12 @@ function SidebarLink({
           const active = matchPrefix ? pathname.startsWith(matchPrefix) : isActive
           return (
             <>
-              <span data-active-marker={active ? 'true' : undefined} className="hidden" />
               <Icon
                 active={active}
-                className={cx(
-                  'relative z-10 shrink-0 transition-all duration-300',
-                  indent ? 'size-6' : 'size-7',
-                  !active && 'opacity-80',
-                )}
+                className={cx('shrink-0 transition-all duration-300', indent ? 'size-6' : 'size-7', !active && 'opacity-80')}
               />
-              <span className="relative z-10">{label}</span>
+              <span className="min-w-0 truncate">{label}</span>
+              {active && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-white" />}
             </>
           )
         }}
@@ -223,17 +217,9 @@ function SidebarLink({
   )
 }
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+function Sidebar({ onNavigate, onLogout }: { onNavigate?: () => void; onLogout: () => void }) {
   const userPerms = useCurrentPermissions()
   const { pathname } = useLocation()
-  const navRef = useRef<HTMLElement>(null)
-  const prevTopRef = useRef<number | null>(null)
-  const [spot, setSpot] = useState<{ top: number; height: number; visible: boolean }>({
-    top: 0,
-    height: 44,
-    visible: false,
-  })
-  const [swing, setSwing] = useState<'up' | 'down' | null>(null)
 
   const canSee = (item: NavItem) =>
     !item.permissions || item.permissions.some((p) => userPerms.includes(p))
@@ -242,90 +228,25 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     ...section,
     items: section.items.filter(canSee),
   })).filter((section) => section.items.length > 0)
-  const visibleItemCount = visibleSections.reduce((sum, s) => sum + s.items.length, 0)
   const firstDictRoute =
     DICTIONARY_TABS.find((t) => t.permissions.some((p) => userPerms.includes(p)))?.to ?? '/dictionary/device-types'
   const visibleBottom = BOTTOM_NAV.filter(canSee).map((item) =>
     item.matchPrefix === '/dictionary' ? { ...item, to: firstDictRoute } : item,
   )
 
-  useLayoutEffect(() => {
-    const nav = navRef.current
-    if (!nav) return
-
-    const updateSpot = () => {
-      const marker = nav.querySelector<HTMLElement>('[data-active-marker="true"]')
-      const link = marker?.closest('a')
-      if (!link) {
-        setSpot((s) => (s.visible ? { ...s, visible: false } : s))
-        return
-      }
-      const navRect = nav.getBoundingClientRect()
-      const linkRect = link.getBoundingClientRect()
-      const nextTop = linkRect.top - navRect.top + nav.scrollTop
-      const nextHeight = linkRect.height
-
-      if (prevTopRef.current !== null && Math.abs(prevTopRef.current - nextTop) > 2) {
-        setSwing(nextTop > prevTopRef.current ? 'down' : 'up')
-      }
-      prevTopRef.current = nextTop
-      setSpot({ top: nextTop, height: nextHeight, visible: true })
-    }
-
-    updateSpot()
-    window.addEventListener('resize', updateSpot)
-    return () => window.removeEventListener('resize', updateSpot)
-  }, [pathname, visibleItemCount, visibleBottom.length])
-
-  useEffect(() => {
-    if (!swing) return
-    const timer = window.setTimeout(() => setSwing(null), 430)
-    return () => window.clearTimeout(timer)
-  }, [swing])
-
   return (
-    <nav
-      ref={navRef}
-      aria-label="القائمة الرئيسية"
-      className="relative flex h-full flex-col overflow-x-hidden overflow-y-auto bg-slate-900 text-slate-400"
-    >
-      <div
-        aria-hidden="true"
-        className={cx(
-          'sidebar-spotlight',
-          swing === 'down' && 'sidebar-spotlight-swing-down',
-          swing === 'up' && 'sidebar-spotlight-swing-up',
-          spot.visible ? 'opacity-100' : 'opacity-0',
-        )}
-        style={{
-          transform: `translateY(${spot.top}px)`,
-          height: `${spot.height}px`,
-        }}
-      >
-        <div className="sidebar-spotlight-beam" />
-        <div className="sidebar-spotlight-lamp" />
-      </div>
-
-      <div className="relative z-10 flex h-16 shrink-0 items-center justify-center border-b border-slate-800 px-5">
-        <div className="flex items-center gap-2.5">
-          <img
-            src="/images/ims_logo_dark_theme.svg"
-            alt="شعار النظام"
-            className="h-11 w-11 object-contain"
-          />
+    <nav aria-label="القائمة الرئيسية" className="flex h-full flex-col overflow-x-hidden overflow-y-auto bg-slate-900 text-slate-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex h-[4.5rem] shrink-0 items-center gap-3 px-6">
+        <img src="/images/ims_logo_dark_theme.svg" alt="" className="size-10 object-contain" />
+        <div className="min-w-0 leading-tight">
+          <p className="text-sm font-bold text-white">ICT System</p>
+          <p className="truncate text-[11px] text-slate-400">نظام إدارة تقنية المعلومات</p>
         </div>
       </div>
-      <div className="relative z-10 flex flex-1 flex-col gap-2 p-2">
-        {visibleSections.map((section, idx) => (
-          <div
-            key={section.id}
-            className={cx(idx > 0 && 'border-t border-slate-800/80 pt-2')}
-          >
-            {section.title && (
-              <div className="px-3 pb-1 text-[11px] font-bold tracking-wide text-slate-400">
-                {section.title}
-              </div>
-            )}
+      <div className="flex flex-1 flex-col gap-3 px-3 pt-1 pb-3">
+        {visibleSections.map((section) => (
+          <div key={section.id}>
+            {section.title && <div className="px-4 pb-1.5 text-[11px] font-bold tracking-wide text-slate-500">{section.title}</div>}
             <ul className="flex flex-col gap-0.5">
               {section.items.map((item) => (
                 <SidebarLink key={`${item.label}-${item.to}`} item={item} pathname={pathname} onNavigate={onNavigate} />
@@ -333,19 +254,27 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             </ul>
           </div>
         ))}
-      </div>
-      {visibleBottom.length > 0 && (
-        <div className="relative z-10 border-t border-slate-800 p-2">
-          <div className="px-3 pt-0.5 pb-1 text-[11px] font-bold tracking-wide text-slate-400">
-            النظام والإدارة
+        {visibleBottom.length > 0 && (
+          <div>
+            <div className="px-4 pb-1.5 text-[11px] font-bold tracking-wide text-slate-500">النظام والإدارة</div>
+            <ul className="flex flex-col gap-0.5">
+              {visibleBottom.map((item) => (
+                <SidebarLink key={item.to} item={item} pathname={pathname} onNavigate={onNavigate} />
+              ))}
+            </ul>
           </div>
-          <ul className="flex flex-col gap-0.5">
-            {visibleBottom.map((item) => (
-              <SidebarLink key={item.to} item={item} pathname={pathname} onNavigate={onNavigate} />
-            ))}
-          </ul>
-        </div>
-      )}
+        )}
+      </div>
+      <div className="sticky bottom-0 shrink-0 bg-slate-900 px-6 pt-2 pb-6 shadow-[0_-18px_18px_-4px_var(--color-slate-900)]">
+        <button
+          type="button"
+          onClick={onLogout}
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white pointer-coarse:h-11"
+        >
+          <SignOut className="size-4" />
+          تسجيل الخروج
+        </button>
+      </div>
     </nav>
   )
 }
@@ -400,6 +329,11 @@ export default function Layout() {
   })
   const location = useLocation()
   const navigate = useNavigate()
+  const handleLogout = () => {
+    setDrawerOpen(false)
+    logout()
+    navigate('/login', { replace: true })
+  }
   const session = useAuth()
   const hydrating = useAuthStore((s) => s.hydrating)
   const justLoggedIn = useAuthStore((s) => s.justLoggedIn)
@@ -577,7 +511,7 @@ export default function Layout() {
   }, [location.pathname])
 
   return (
-    <div className="relative flex min-h-screen">
+    <div className="relative min-h-screen lg:bg-canvas lg:p-3">
       {showLoginLoader ? (
         <div
           role="status"
@@ -605,13 +539,15 @@ export default function Layout() {
           className="auth-veil-enter pointer-events-none fixed inset-0 z-40 bg-white"
         />
       )}
+      {/* الإطار العائم: القائمة الجانبية ولوح المحتوى داخل إطار بزوايا دائرية */}
+      <div className="flex min-h-screen lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[1.75rem] lg:bg-slate-900 lg:shadow-[0_20px_50px_-20px_rgb(15_23_42/0.45)]">
       <aside
         className={cx(
-          'sticky top-0 hidden h-screen w-64 shrink-0 lg:block',
+          'sticky top-3 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 overflow-hidden rounded-s-[1.75rem] lg:block',
           showLoginLoader ? 'opacity-0' : 'auth-sidebar-enter',
         )}
       >
-        <Sidebar />
+        <Sidebar onLogout={handleLogout} />
       </aside>
 
       {drawerOpen && (
@@ -636,15 +572,15 @@ export default function Layout() {
             >
               <X className="size-5" />
             </button>
-            <Sidebar onNavigate={() => setDrawerOpen(false)} />
+            <Sidebar onNavigate={() => setDrawerOpen(false)} onLogout={handleLogout} />
           </div>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col bg-panel lg:rounded-[1.75rem]">
         <header
           className={cx(
-            'sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6',
+            'sticky top-0 z-30 flex h-16 items-center gap-3 bg-panel/90 px-4 backdrop-blur-md sm:px-6 lg:h-20 lg:rounded-t-[1.75rem] lg:px-8',
             showLoginLoader ? 'opacity-0' : 'auth-header-enter',
           )}
         >
@@ -655,7 +591,23 @@ export default function Layout() {
           >
             <List className="size-5" />
           </button>
-          <div className="ms-auto flex items-center gap-2.5">
+          <div className="ms-auto flex items-center gap-1 rounded-full bg-slate-900 p-1 shadow-sm">
+            <button
+              type="button"
+              aria-label={
+                notifications.length > 0 ? `الإشعارات (${notifications.length} تنبيه)` : 'الإشعارات'
+              }
+              aria-haspopup="dialog"
+              onClick={() => setNotifOpen(true)}
+              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 pointer-coarse:size-11"
+            >
+              <Bell className="size-5" />
+              {notifications.length > 0 && (
+                <span aria-hidden="true" className="absolute top-0.5 left-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-slate-900">
+                  {notifications.length}
+                </span>
+              )}
+            </button>
             <div ref={menuRef} className="relative">
               <button
                 ref={menuTriggerRef}
@@ -663,19 +615,19 @@ export default function Layout() {
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 ps-1 pe-2.5 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-slate-900"
+                className="flex cursor-pointer items-center gap-2 rounded-full py-0.5 ps-3 pe-0.5 text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               >
-                <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-signal">
-                  IT
+                <span className="hidden max-w-40 truncate text-xs font-bold sm:inline">{session?.name ?? 'مدير النظام'}</span>
+                <CaretDown className={cx('size-3.5 text-slate-300 transition-transform', menuOpen && 'rotate-180')} />
+                <span className="flex size-8 items-center justify-center rounded-full bg-white text-xs font-bold text-slate-900 pointer-coarse:size-10">
+                  {(session?.name ?? 'IT').trim().charAt(0)}
                 </span>
-                <span className="text-xs font-bold text-slate-800">{session?.name ?? 'مدير النظام'}</span>
-                <CaretDown className={cx('size-3.5 text-slate-400 transition-transform', menuOpen && 'rotate-180')} />
               </button>
 
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute top-full left-0 z-40 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
+                  className="absolute top-full left-0 z-40 mt-3 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
                 >
                   <div className="border-b border-slate-100 px-3.5 py-2.5">
                     <p className="truncate text-xs font-bold text-slate-900">{session?.name ?? 'مدير النظام'}</p>
@@ -717,8 +669,7 @@ export default function Layout() {
                       role="menuitem"
                       onClick={() => {
                         setMenuOpen(false)
-                        logout()
-                        navigate('/login', { replace: true })
+                        handleLogout()
                       }}
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-right text-xs font-medium text-red-700 transition-colors hover:bg-red-50"
                     >
@@ -729,22 +680,6 @@ export default function Layout() {
                 </div>
               )}
             </div>
-            <button
-              type="button"
-              aria-label={
-                notifications.length > 0 ? `الإشعارات (${notifications.length} تنبيه)` : 'الإشعارات'
-              }
-              aria-haspopup="dialog"
-              onClick={() => setNotifOpen(true)}
-              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-slate-900 pointer-coarse:size-11"
-            >
-              <Bell className="size-5" />
-              {notifications.length > 0 && (
-                <span aria-hidden="true" className="absolute top-0.5 left-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
-                  {notifications.length}
-                </span>
-              )}
-            </button>
           </div>
         </header>
 
@@ -842,7 +777,7 @@ export default function Layout() {
         )}
         <main
           className={cx(
-            'mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6',
+            'mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:px-8 lg:pt-2 lg:pb-8',
             showLoginLoader ? 'opacity-0' : 'auth-main-enter',
           )}
         >
@@ -852,6 +787,7 @@ export default function Layout() {
             </Suspense>
           </div>
         </main>
+      </div>
       </div>
 
       <Modal

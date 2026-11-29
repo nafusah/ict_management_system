@@ -105,7 +105,7 @@ export default function Inks({ lockedPrinterTypeId }: { lockedPrinterTypeId?: st
       )}
 
       {lockedPrinter && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4 surface-card p-4">
           <div className="flex items-center gap-3.5">
             {lockedPrinter.image ? (
               <img
@@ -211,7 +211,7 @@ export default function Inks({ lockedPrinterTypeId }: { lockedPrinterTypeId?: st
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden surface-card">
         <div className="relative overflow-x-auto">
           <table className="w-full min-w-[620px] text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500">

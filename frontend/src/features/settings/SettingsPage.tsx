@@ -87,7 +87,7 @@ export default function Settings() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <form onSubmit={handleSave} className="space-y-6 lg:col-span-2">
-          <section className="rounded-xl border border-slate-200 bg-white p-6">
+          <section className="surface-card p-6">
             <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
               <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
                 <Building2 className="size-5" />
@@ -135,7 +135,7 @@ export default function Settings() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-6">
+          <section className="surface-card p-6">
             <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
               <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
                 <ShieldCheck className="size-5" />
@@ -175,7 +175,7 @@ export default function Settings() {
         </form>
 
         <div className="space-y-6">
-          <section className="rounded-xl border border-slate-200 bg-white p-6">
+          <section className="surface-card p-6">
             <div className="mb-4 flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
                 <Database className="size-5" />

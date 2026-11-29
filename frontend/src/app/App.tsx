@@ -55,7 +55,7 @@ function RequirePermission({
   const allowed = usePermission(allow)
   if (!allowed) {
     return (
-      <div className="mx-auto my-12 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
+      <div className="mx-auto my-12 max-w-md surface-card p-8 text-center shadow-xs">
         <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-700">
           <ShieldAlert className="size-6" />
         </div>

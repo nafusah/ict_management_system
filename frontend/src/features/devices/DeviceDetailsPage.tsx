@@ -54,7 +54,7 @@ export default function DeviceDetailsPage() {
 
   if (!device) {
     return (
-      <div className="mx-auto my-12 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center">
+      <div className="mx-auto my-12 max-w-md surface-card p-8 text-center">
         <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
           <Laptop className="size-6" />
         </div>
@@ -107,7 +107,7 @@ export default function DeviceDetailsPage() {
         />
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+          <section className="surface-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
@@ -171,7 +171,7 @@ export default function DeviceDetailsPage() {
 
           <CustodySection device={device} deviceTypeLabel={typeItem?.label ?? device.kind} canManage={canManage} />
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+          <section className="surface-card p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-slate-900">

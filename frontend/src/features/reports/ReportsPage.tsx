@@ -57,7 +57,7 @@ function ReportCard({
   children: ReactNode
 }) {
   return (
-    <section className="flex flex-col rounded-xl border border-slate-200 bg-white">
+    <section className="flex flex-col surface-card">
       <header className="flex items-start gap-3 border-b border-slate-100 px-5 py-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">{icon}</span>
         <div>

@@ -96,7 +96,7 @@ export default function Employees() {
       <SettingsTabs />
 
       {/* خانة الإدارات */}
-      <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+      <section className="mb-6 surface-card p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
@@ -228,7 +228,7 @@ export default function Employees() {
       </div>
 
       {/* جدول الموظفين */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden surface-card">
         <div className="overflow-x-auto">
           <table className="w-full text-right text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
