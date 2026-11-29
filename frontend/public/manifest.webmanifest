@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "ICT Management System — نظام إدارة تقنية المعلومات",
+  "short_name": "ICT System",
+  "description": "نظام إدارة الأجهزة والأحبار والاشتراكات والتخطيط التقني",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "الأجهزة", "url": "/devices", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "مخزون الأحبار", "url": "/inks", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "الاشتراكات", "url": "/subscriptions", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "التقارير", "url": "/reports", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

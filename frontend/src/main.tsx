@@ -6,6 +6,9 @@ import '@fontsource/tajawal/700.css'
 import '@fontsource/tajawal/800.css'
 import './index.css'
 import App from './app/App.tsx'
+import { setupPwa } from './shared/pwa'
+
+setupPwa()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

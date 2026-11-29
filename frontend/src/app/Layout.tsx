@@ -29,6 +29,7 @@ import {
   Drop,
   Key,
   List,
+  DownloadSimple,
   LockSimple,
   SignOut,
   Trash,
@@ -36,6 +37,7 @@ import {
   X,
 } from '@phosphor-icons/react'
 import { useAuthStore } from '../features/auth/authStore'
+import { useInstallApp } from '../shared/pwa'
 import { logout, useAuth, useCurrentPermissions, usePermission } from '../shared/data/auth'
 import { useInkColors, useInkVouchers, useInks, useSubscriptions } from '../shared/data/store'
 import { daysUntilExpiry, getSubscriptionStatus, isLowStock } from '../shared/data/types'
@@ -352,6 +354,7 @@ export default function Layout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const { canInstall, install } = useInstallApp()
   const [pwdOpen, setPwdOpen] = useState(false)
   const [pwdToast, setPwdToast] = useState<string | null>(null)
   const [syncError, setSyncError] = useState<string | null>(null)
@@ -682,6 +685,20 @@ export default function Layout() {
                       <LockSimple className="size-4 text-slate-500" />
                       تغيير كلمة المرور
                     </button>
+                    {canInstall && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenuOpen(false)
+                          void install()
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-right text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                      >
+                        <DownloadSimple className="size-4 text-slate-500" />
+                        تثبيت كتطبيق سطح مكتب
+                      </button>
+                    )}
                     <button
                       type="button"
                       role="menuitem"
