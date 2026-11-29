@@ -109,6 +109,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col gap-10">
+      <h1 className="sr-only">لوحة التحكم</h1>
       <section
         aria-label="الملخص"
         className={cx(

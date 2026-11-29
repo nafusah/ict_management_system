@@ -129,7 +129,7 @@ export default function Employees() {
               setPage(1)
             }}
             className={cx(
-              'inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors',
+              'inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors pointer-coarse:h-11',
               deptFilter === 'all'
                 ? 'border-slate-900 bg-slate-900 text-white'
                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100',
@@ -146,7 +146,7 @@ export default function Employees() {
               <div
                 key={d.id}
                 className={cx(
-                  'group inline-flex h-8 items-center gap-1 rounded-lg border ps-3 pe-1.5 text-xs transition-colors',
+                  'group inline-flex h-8 items-center gap-1 rounded-lg border ps-3 pe-1.5 text-xs transition-colors pointer-coarse:h-11',
                   active
                     ? 'border-slate-900 bg-slate-900 text-white'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50',
@@ -158,17 +158,17 @@ export default function Employees() {
                     setDeptFilter(active ? 'all' : d.name)
                     setPage(1)
                   }}
-                  className="inline-flex items-center gap-1.5 font-medium"
+                  className="inline-flex h-full items-center gap-1.5 font-medium"
                 >
                   <span dir="auto">{d.name}</span>
-                  <span className={cx('text-[11px]', active ? 'text-slate-300' : 'text-slate-400')}>({count})</span>
+                  <span className={cx('text-xs', active ? 'text-slate-300' : 'text-slate-400')}>({count})</span>
                 </button>
                 <button
                   type="button"
                   aria-label={`تعديل ${d.name}`}
                   onClick={() => setEditingDept(d)}
                   className={cx(
-                    'rounded p-1 transition-colors',
+                    'rounded p-1.5 transition-colors pointer-coarse:p-3',
                     active ? 'text-slate-300 hover:bg-slate-800 hover:text-white' : 'text-slate-400 hover:bg-slate-200 hover:text-slate-700',
                   )}
                 >
@@ -179,7 +179,7 @@ export default function Employees() {
                   aria-label={`حذف ${d.name}`}
                   onClick={() => setDeletingDept(d)}
                   className={cx(
-                    'rounded p-1 transition-colors',
+                    'rounded p-1.5 transition-colors pointer-coarse:p-3',
                     active ? 'text-slate-300 hover:bg-red-900/50 hover:text-red-200' : 'text-slate-400 hover:bg-red-50 hover:text-red-600',
                   )}
                 >

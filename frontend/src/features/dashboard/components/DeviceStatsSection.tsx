@@ -47,7 +47,7 @@ function Avatar({ name, size = 'md', ring }: { name: string; size?: 'sm' | 'md';
       title={name}
       className={cx(
         'inline-flex shrink-0 items-center justify-center font-bold',
-        size === 'sm' ? 'size-8 rounded-full text-[11px]' : 'size-10 rounded-xl text-xs',
+        size === 'sm' ? 'size-8 rounded-full text-xs' : 'size-10 rounded-xl text-xs',
         ring && 'ring-2 ring-white',
         AVATAR_TONE,
       )}
@@ -66,7 +66,7 @@ function AvatarStack({ names, max = 3 }: { names: string[]; max?: number }) {
         <Avatar key={n} name={n} size="sm" ring />
       ))}
       {rest > 0 && (
-        <span className="inline-flex size-8 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-600 ring-2 ring-white">
+        <span className="inline-flex size-8 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600 ring-2 ring-white">
           +{rest}
         </span>
       )}
@@ -88,11 +88,11 @@ function SoftCard({
   className?: string
 }) {
   return (
-    <section className={cx('card-soft p-6', className)}>
+    <section className={cx('card-soft min-w-0 p-6', className)}>
       {title && (
         <header className="mb-5 flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-[17px] font-bold text-slate-900">{title}</h3>
+            <h3 className="text-base font-bold text-slate-900">{title}</h3>
             {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
           </div>
           {action}
@@ -122,7 +122,7 @@ function MetricCard({
   footer?: ReactNode
 }) {
   return (
-    <div className="card-soft flex min-h-[168px] flex-col p-6">
+    <div className="card-soft flex min-h-[168px] min-w-0 flex-col p-6">
       <div className="flex items-start justify-between">
         <div>
           {loading ? (
@@ -192,7 +192,7 @@ function Segmented<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'flex-1 rounded-md px-3 py-1.5 text-xs font-bold transition-all',
+            'h-8 flex-1 rounded-md px-3 text-xs font-bold transition-colors pointer-coarse:h-11',
             value === o.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600',
           )}
         >
@@ -313,7 +313,7 @@ export default function DeviceStatsSection() {
           <h2 id="device-stats-title" className="text-xl font-extrabold text-slate-900">
             إحصائيات الأجهزة
           </h2>
-          <p className="mt-1 text-sm text-slate-500">التوزيع على الإدارات والأنواع والمواقع، ومؤشرات النقص والتكرار والبيانات غير المكتملة.</p>
+          <p className="mt-1 text-sm text-slate-500">حسب الإدارة والنوع والموقع</p>
         </div>
       </div>
 
@@ -421,7 +421,7 @@ export default function DeviceStatsSection() {
                     <Bar value={loc.value} max={stats.byLocation[0].value} />
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                       {loc.floors.map((f) => (
-                        <span key={f.label} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                        <span key={f.label} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                           {f.label} • {f.value}
                         </span>
                       ))}
@@ -449,7 +449,7 @@ export default function DeviceStatsSection() {
           <div className="-mx-2 overflow-x-auto">
             <table className="w-full min-w-[620px] border-separate border-spacing-y-1.5 text-sm">
               <thead>
-                <tr className="text-right text-[11px] font-semibold text-slate-400">
+                <tr className="text-right text-xs font-semibold text-slate-500">
                   <th className="px-3 pb-1">الإدارة</th>
                   <th className="px-3 pb-1">الموظفون</th>
                   <th className="px-3 pb-1">الأجهزة</th>
@@ -501,7 +501,7 @@ export default function DeviceStatsSection() {
                 <button
                   type="button"
                   onClick={() => setShowAllDepts((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-slate-100 px-4 text-xs font-bold pointer-coarse:h-11 text-slate-700 transition-colors hover:bg-slate-200"
                 >
                   {showAllDepts ? 'عرض أقل' : `عرض كل الإدارات (${stats.perEmployee.length})`}
                   <ChevronDown className={cx('size-3.5 transition-transform', showAllDepts && 'rotate-180')} />
@@ -556,7 +556,7 @@ export default function DeviceStatsSection() {
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {missing.map((m) => (
-                        <span key={m} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        <span key={m} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
                           {m}
                         </span>
                       ))}

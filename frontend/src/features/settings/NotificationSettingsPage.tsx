@@ -37,7 +37,7 @@ const CHANNELS: {
     title: 'إشعارات الأجهزة',
     subtitle: 'حركات عهدة الأجهزة: التسليم والنقل بين الموظفين والإرجاع للمخزن',
     icon: <MonitorSmartphone className="size-5" />,
-    accent: 'bg-blue-50 text-blue-700',
+    accent: 'bg-slate-100 text-slate-600',
     events: [
       { id: 'device_assigned', label: 'تسليم جهاز', hint: 'عند تسجيل جهاز جديد وتسليمه لموظف' },
       { id: 'device_transferred', label: 'نقل عهدة', hint: 'عند نقل جهاز من موظف أو إدارة لأخرى' },
@@ -49,7 +49,7 @@ const CHANNELS: {
     title: 'إشعارات الأحبار',
     subtitle: 'صرف الأحبار وتوريد المخزون والتنبيه عند النقص',
     icon: <Droplets className="size-5" />,
-    accent: 'bg-cyan-50 text-cyan-700',
+    accent: 'bg-slate-100 text-slate-600',
     events: [
       { id: 'ink_dispensed', label: 'صرف حبر', hint: 'عند كل عملية صرف (نسخة الموظف المستلم تُرسل دائماً)' },
       { id: 'ink_restocked', label: 'توريد مخزون', hint: 'عند إضافة كمية جديدة للمخزون' },
@@ -61,7 +61,7 @@ const CHANNELS: {
     title: 'إشعارات الاشتراكات والتراخيص',
     subtitle: 'الاشتراكات الجديدة والتجديدات والتنبيه بقرب الانتهاء أو الانتهاء',
     icon: <KeyRound className="size-5" />,
-    accent: 'bg-amber-50 text-amber-700',
+    accent: 'bg-slate-100 text-slate-600',
     events: [
       { id: 'subscription_changed', label: 'إضافة / تجديد', hint: 'عند إضافة اشتراك جديد أو تجديده' },
       { id: 'subscription_expiring', label: 'قرب الانتهاء والانتهاء', hint: 'تنبيهات دورية حسب الجدول أدناه' },
@@ -72,7 +72,7 @@ const CHANNELS: {
     title: 'إشعارات التخطيط والحوكمة التقنية',
     subtitle: 'مستلمو إشعارات الأهداف الاستراتيجية والمشاريع التقنية',
     icon: <Target className="size-5" />,
-    accent: 'bg-violet-50 text-violet-700',
+    accent: 'bg-slate-100 text-slate-600',
     events: [],
   },
 ]
@@ -185,7 +185,7 @@ function EventToggle({
   return (
     <label
       className={cx(
-        'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors',
+        'flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5 transition-colors',
         checked ? 'border-slate-900 bg-white' : 'border-slate-200 bg-slate-50 text-slate-500',
       )}
     >
@@ -302,7 +302,7 @@ export default function NotificationSettingsPage() {
           <a
             key={c.id}
             href={`#notif-${c.id}`}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-8 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 pointer-coarse:h-11"
           >
             <span className={cx('flex size-5 items-center justify-center rounded-full [&_svg]:size-3.5', c.accent)}>{c.icon}</span>
             {c.title.replace('إشعارات ', '')}
@@ -320,7 +320,7 @@ export default function NotificationSettingsPage() {
           >
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <span className={cx('flex size-10 items-center justify-center rounded-lg', channel.accent)}>{channel.icon}</span>
+                <span className={cx('flex size-10 items-center justify-center rounded-md', channel.accent)}>{channel.icon}</span>
                 <div>
                   <h2 className="text-base font-bold text-slate-900">{channel.title}</h2>
                   <p className="text-xs text-slate-500">{channel.subtitle}</p>
@@ -354,7 +354,7 @@ export default function NotificationSettingsPage() {
                   </div>
                 </div>
               ) : (
-                <p className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
+                <p className="flex items-start gap-2 rounded-md bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
                   <Info className="mt-0.5 size-4 shrink-0 text-slate-400" />
                   لا توجد إشعارات تلقائية لهذا القسم حالياً. احفظ المستلمين الآن ليتم استخدامهم عند تفعيل إشعارات الحوكمة.
                 </p>
@@ -394,7 +394,7 @@ export default function NotificationSettingsPage() {
                               type="button"
                               onClick={() => toggleDay(day.id)}
                               className={cx(
-                                'cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                                'cursor-pointer rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors pointer-coarse:min-h-11',
                                 active
                                   ? 'border-slate-900 bg-slate-900 text-white'
                                   : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100',

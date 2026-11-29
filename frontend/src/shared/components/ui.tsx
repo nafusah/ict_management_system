@@ -366,7 +366,7 @@ export function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cx(
-        'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors',
+        'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors pointer-coarse:h-11 pointer-coarse:px-4',
         'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900',
         active
           ? 'bg-slate-900 text-white'

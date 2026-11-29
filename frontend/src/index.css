@@ -3,7 +3,7 @@
 /* هوية Kinetic Amber: الألوان الرمادية تطابق slate في Tailwind تمامًا */
 @theme {
   --font-sans: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
-  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
   --font-weight-semibold: 500;
   --font-weight-bold: 600;
   --font-weight-extrabold: 700;
