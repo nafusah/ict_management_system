@@ -37,6 +37,7 @@ import {
   getSubscriptionStatus,
 } from '../../shared/data/types'
 import type { Subscription, SubscriptionCategory, SubscriptionStatus } from '../../shared/data/types'
+import { localDateIso } from '../../shared/data/dates'
 
 const PAGE_SIZE = 10
 
@@ -58,7 +59,7 @@ function formatDaysNote(days: number, cancelled: boolean) {
 function addOneYear(dateStr: string) {
   const d = new Date(`${dateStr}T00:00:00`)
   d.setFullYear(d.getFullYear() + 1)
-  return d.toISOString().slice(0, 10)
+  return localDateIso(d)
 }
 
 export default function Subscriptions() {
@@ -369,7 +370,7 @@ function SubscriptionDetailsModal({
   const days = daysUntilExpiry(subscription.endDate)
 
   const handleRenewYear = () => {
-    const baseDate = days < 0 ? new Date().toISOString().slice(0, 10) : subscription.endDate
+    const baseDate = days < 0 ? localDateIso() : subscription.endDate
     const nextEnd = addOneYear(baseDate)
     subscriptionsStore.update({
       ...subscription,
@@ -512,7 +513,7 @@ function SubscriptionFormModal({
   const providers = useProviders()
   const categories = useSubscriptionCategories()
   const isEdit = subscription !== null
-  const todayStr = new Date().toISOString().slice(0, 10)
+  const todayStr = localDateIso()
 
   const serviceOptions = useMemo(() => {
     const names = services.map((s) => s.name)

@@ -1,4 +1,5 @@
 import { createCollection } from '../../shared/data/createCollection'
+import { localDateIso } from '../../shared/data/dates'
 
 /* ============================ الأنواع ============================ */
 
@@ -123,10 +124,7 @@ export function objectiveProgress(objective: StrategicObjective, projects: ItPro
 }
 
 export function todayIso(): string {
-  const d = new Date()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${day}`
+  return localDateIso()
 }
 
 /** المشروع متأخر إذا تجاوز تاريخ نهايته أو فاتت إحدى مراحله دون إنجاز. */

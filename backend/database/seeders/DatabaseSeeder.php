@@ -14,6 +14,7 @@ use App\Models\Service;
 use App\Models\ServiceProvider;
 use App\Models\SubscriptionCategory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -130,10 +131,19 @@ class DatabaseSeeder extends Seeder
             ],
         ] as $row) {
             $user = AppUser::withTrashed()->find($row['id']);
+            if ($user && $user->password) {
+                // حساب قائم: لا نلمس كلمة المرور أو أي تعديل أُجري من الواجهة
+                continue;
+            }
+            // لا كلمة مرور افتراضية ثابتة: من SEED_ADMIN_PASSWORD أو عشوائية تُطبع مرة واحدة
+            $password = (string) env('SEED_ADMIN_PASSWORD', '') ?: Str::password(16, symbols: false);
             if ($user) {
-                $user->update(array_merge($row, $user->password ? [] : ['password' => '123456']));
+                $user->update(array_merge($row, ['password' => $password]));
             } else {
-                AppUser::create(array_merge($row, ['password' => '123456']));
+                AppUser::create(array_merge($row, ['password' => $password]));
+            }
+            if (! env('SEED_ADMIN_PASSWORD')) {
+                $this->command?->warn("كلمة مرور {$row['email']}: {$password} — غيّرها بعد أول دخول.");
             }
         }
 

@@ -53,6 +53,13 @@ export async function deleteInkVoucherOnServer(voucherId: string): Promise<void>
   inkVouchersStore.setAll(inkVouchersStore.getAll().filter((v) => v.id !== voucherId))
 }
 
+/** توريد: يضيف الكمية إلى المخزون الحالي في الخادم بدل إرسال رقم مطلق محسوب محلياً. */
+export async function restockInkOnServer(inkId: string, quantity: number): Promise<Ink> {
+  const ink = await request.post<Ink>(`/inks/${encodeURIComponent(inkId)}/restock`, { quantity })
+  inksStore.setAll(inksStore.getAll().map((i) => (i.id === ink.id ? ink : i)))
+  return ink
+}
+
 export async function syncInkDispenseWithServer(
   inkId: string,
   department: string,

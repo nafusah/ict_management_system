@@ -48,7 +48,8 @@ class AuditLog extends Model
             'action' => $action,
             'entity_type' => $entityType,
             'entity_id' => $entityId,
-            'summary' => $summary,
+            // العمود varchar(255): ملخصات الصرف الجماعي قد تتجاوزه فتُفشل العملية كلها
+            'summary' => mb_strlen($summary) > 255 ? mb_substr($summary, 0, 254).'…' : $summary,
             'old_values' => $oldValues,
             'new_values' => $newValues,
             'ip_address' => $request?->ip(),

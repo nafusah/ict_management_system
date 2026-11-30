@@ -111,7 +111,7 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'currentPassword' => ['required', 'string', 'min:4'],
-            'newPassword' => ['required', 'string', 'min:4', 'max:255'],
+            'newPassword' => ['required', 'string', 'min:8', 'max:255'],
         ]);
 
         if (! $user->password || ! Hash::check($validated['currentPassword'], $user->password)) {
@@ -119,6 +119,12 @@ class AuthController extends Controller
         }
 
         $user->update(['password' => $validated['newPassword']]);
+
+        // تغيير كلمة المرور يُنهي بقية الجلسات المفتوحة (رمز مسروق لا يبقى صالحاً)
+        $currentToken = $request->attributes->get('api_token');
+        ApiToken::where('app_user_id', $user->id)
+            ->when($currentToken, fn ($q) => $q->where('id', '!=', $currentToken->id))
+            ->delete();
 
         AuditLog::record(
             $user,

@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
 Route::prefix('auth')->group(function () {
-    Route::post('login', [AuthController::class, 'login']);
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::middleware('auth.api')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
@@ -49,6 +49,7 @@ Route::middleware('auth.api')->group(function () {
     Route::get('inks', [InkController::class, 'index'])->middleware('permission:inks.view,inks.manage,dashboard.inks,inks.vouchers.view,inks.vouchers.create,inks.vouchers.approve,reports.inks');
     Route::get('inks/dispenses', [InkController::class, 'dispenses'])->middleware('permission:inks.view,inks.manage,dashboard.inks,reports.inks');
     Route::post('inks/dispense-batch', [InkController::class, 'dispenseBatch'])->middleware('permission:inks.manage');
+    Route::post('inks/{id}/restock', [InkController::class, 'restock'])->middleware('permission:inks.manage');
     Route::post('inks/{id}/dispense', [InkController::class, 'dispense'])->middleware('permission:inks.manage');
     Route::post('inks', [InkController::class, 'store'])->middleware('permission:inks.manage');
     Route::put('inks/{ink}', [InkController::class, 'update'])->middleware('permission:inks.manage');

@@ -19,6 +19,7 @@ import {
   resolveDispenseRecipient,
 } from './DispenseRecipientFields'
 import { QuantityStepper } from './QuantityStepper'
+import { localDateIso } from '../../../shared/data/dates'
 
 export function BatchDispenseModal({
   lockedPrinterTypeId,
@@ -110,7 +111,7 @@ export function BatchDispenseModal({
     }
 
     const items = Array.from(totals.entries()).map(([inkId, quantity]) => ({ inkId, quantity }))
-    const today = new Date().toISOString().slice(0, 10)
+    const today = localDateIso()
     const targetDesc =
       scope === 'personal' && recipientName
         ? `«${chosenDept}» (الموظف: ${recipientName})`

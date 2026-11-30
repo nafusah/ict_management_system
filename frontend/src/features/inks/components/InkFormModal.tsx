@@ -108,7 +108,9 @@ export function InkForm({
           quantity: Number(quantity),
           alertThreshold: resolvedThreshold,
         }
-        await inksStore.updateAsync({ ...data, id: ink.id })
+        // expectedQuantity: الكمية وقت فتح النموذج؛ الخادم لا يكتب فوق صرف/توريد حدث في الأثناء
+        const payload = { ...data, id: ink.id, expectedQuantity: ink.quantity }
+        await inksStore.updateAsync(payload)
         recordAudit('updated', 'ink', `تعديل صنف حبر: ${data.model}`, ink.id)
         onSuccess('تم حفظ تعديلات الحبر بنجاح')
       } else if (colorRows.length > 1) {

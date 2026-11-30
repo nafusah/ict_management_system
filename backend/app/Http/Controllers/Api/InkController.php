@@ -57,32 +57,105 @@ class InkController extends CrudController
 
     public function update(Request $request, string $id): JsonResponse
     {
-        $beforeQty = (int) (Ink::query()->whereKey($id)->value('quantity') ?? 0);
-        $response = parent::update($request, $id);
-        $ink = Ink::query()->find($id);
+        $snakeInput = $this->toSnake($request->all());
+        $validated = validator($snakeInput, $this->rules($id) + [
+            'expected_quantity' => ['nullable', 'integer', 'min:0'],
+        ])->validate();
+        $expected = $validated['expected_quantity'] ?? null;
+        unset($validated['expected_quantity']);
 
-        if ($ink) {
-            $afterQty = (int) $ink->quantity;
-            $user = $this->currentUser($request);
-            if ($afterQty > $beforeQty) {
-                dispatch(function () use ($ink, $afterQty, $beforeQty, $user) {
-                    app(InkDispenseNotificationService::class)->notifyRestock(
-                        ink: $ink,
-                        addedQty: $afterQty - $beforeQty,
-                        beforeQty: $beforeQty,
-                        afterQty: $afterQty,
-                        performedBy: $user,
-                        operationLabel: 'توريد / إضافة مخزون حبر',
-                    );
-                })->afterResponse();
-            } elseif ($afterQty < $beforeQty && $afterQty <= (int) $ink->alert_threshold) {
-                dispatch(function () use ($ink) {
-                    app(InkDispenseNotificationService::class)->notifyLowStock([$ink]);
-                })->afterResponse();
+        $result = DB::transaction(function () use ($id, $validated, $expected) {
+            /** @var Ink $ink */
+            $ink = Ink::query()->lockForUpdate()->findOrFail($id);
+            $before = $ink->toArray();
+            $beforeQty = (int) $ink->quantity;
+
+            // expectedQuantity = الكمية التي رآها المستخدم عند فتح النموذج.
+            // إن لم يغيّرها نحتفظ بالكمية الحالية في الخادم (حتى لا نلغي صرفاً حدث في الأثناء)،
+            // وإن غيّرها والمخزون تغيّر في الأثناء نرفض بدل الكتابة فوق عملية غيره.
+            if ($expected !== null) {
+                if ((int) $validated['quantity'] === (int) $expected) {
+                    unset($validated['quantity']);
+                } elseif ($beforeQty !== (int) $expected) {
+                    return null;
+                }
             }
+
+            $ink->update($validated);
+
+            return [$ink->fresh(), $before, $beforeQty];
+        });
+
+        if ($result === null) {
+            return response()->json([
+                'message' => 'تغيّر مخزون هذا الصنف أثناء التعديل (صرف أو توريد من مستخدم آخر). أعد فتح النموذج وحاول مجدداً.',
+            ], 409);
         }
 
-        return $response;
+        [$ink, $before, $beforeQty] = $result;
+        $after = $ink->toArray();
+        $user = $this->currentUser($request);
+
+        AuditLog::record($user, 'updated', $this->entityType(), (string) $ink->getKey(),
+            'تعديل: '.$this->itemLabel($ink), $before, $after, $request);
+
+        $afterQty = (int) $ink->quantity;
+        if ($afterQty > $beforeQty) {
+            dispatch(function () use ($ink, $afterQty, $beforeQty, $user) {
+                app(InkDispenseNotificationService::class)->notifyRestock(
+                    ink: $ink,
+                    addedQty: $afterQty - $beforeQty,
+                    beforeQty: $beforeQty,
+                    afterQty: $afterQty,
+                    performedBy: $user,
+                    operationLabel: 'توريد / إضافة مخزون حبر',
+                );
+            })->afterResponse();
+        } elseif ($afterQty < $beforeQty && $afterQty <= (int) $ink->alert_threshold) {
+            dispatch(function () use ($ink) {
+                app(InkDispenseNotificationService::class)->notifyLowStock([$ink]);
+            })->afterResponse();
+        }
+
+        return response()->json($this->toCamel($after));
+    }
+
+    /** توريد: يضيف كمية إلى المخزون الحالي في الخادم (لا يكتب رقماً مطلقاً محسوباً في المتصفح). */
+    public function restock(Request $request, string $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+        ]);
+        $added = (int) $validated['quantity'];
+
+        [$ink, $beforeQty] = DB::transaction(function () use ($id, $added) {
+            /** @var Ink $ink */
+            $ink = Ink::query()->lockForUpdate()->findOrFail($id);
+            $beforeQty = (int) $ink->quantity;
+            $ink->increment('quantity', $added);
+
+            return [$ink->fresh(), $beforeQty];
+        });
+
+        $afterQty = (int) $ink->quantity;
+        $user = $this->currentUser($request);
+
+        AuditLog::record($user, 'restocked', $this->entityType(), (string) $ink->getKey(),
+            "توريد {$added} من ({$ink->model}) — المتوفر: {$afterQty}",
+            ['quantity' => $beforeQty], ['quantity' => $afterQty], $request);
+
+        dispatch(function () use ($ink, $added, $beforeQty, $afterQty, $user) {
+            app(InkDispenseNotificationService::class)->notifyRestock(
+                ink: $ink,
+                addedQty: $added,
+                beforeQty: $beforeQty,
+                afterQty: $afterQty,
+                performedBy: $user,
+                operationLabel: 'توريد / إضافة مخزون حبر',
+            );
+        })->afterResponse();
+
+        return response()->json($this->toCamel($ink->toArray()));
     }
 
     public function dispenses(): JsonResponse

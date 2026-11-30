@@ -14,6 +14,18 @@ class AppUser extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
+    /** كل الصلاحيات المعروفة في النظام (مطابقة لـ PERMISSIONS في الواجهة). */
+    public const ALL_PERMISSIONS = [
+        'dashboard.devices', 'dashboard.inks', 'dashboard.subscriptions',
+        'devices.view', 'devices.manage',
+        'inks.view', 'inks.manage', 'inks.vouchers.view', 'inks.vouchers.create', 'inks.vouchers.approve',
+        'subscriptions.view', 'subscriptions.manage',
+        'dictionary.deviceTypes', 'dictionary.printerTypes', 'dictionary.inkColors', 'dictionary.brands', 'dictionary.services',
+        'settings.manage', 'employees.manage',
+        'strategy.view', 'strategy.manage', 'projects.view', 'projects.manage',
+        'reports.devices', 'reports.inks', 'reports.subscriptions', 'reports.governance',
+    ];
+
     protected $fillable = ['id', 'name', 'email', 'password', 'department', 'active', 'permissions'];
 
     protected $hidden = ['password'];

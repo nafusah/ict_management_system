@@ -95,7 +95,7 @@ class ReportsTest extends TestCase
 
         // إنشاء مستخدم جديد بالصلاحية
         $this->withToken($token)->postJson('/api/users', [
-            'name' => 'جديد', 'email' => 'new@nafusah.com', 'password' => 'secret', 'department' => 'IT',
+            'name' => 'جديد', 'email' => 'new@nafusah.com', 'password' => 'secret123', 'department' => 'IT',
             'active' => true, 'permissions' => ['devices.view', 'reports.inks'],
         ])->assertForbidden();
 

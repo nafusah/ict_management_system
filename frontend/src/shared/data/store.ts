@@ -9,6 +9,7 @@ import {
   inkVouchersStore,
   inksStore,
   rejectInkVoucherOnServer,
+  restockInkOnServer,
   syncBatchInkDispenseWithServer as syncBatchInkDispenseBase,
   syncInkDispenseWithServer as syncInkDispenseBase,
   useInkDispenses,
@@ -101,6 +102,7 @@ export {
   deleteInkVoucherOnServer,
   dispenseInkVoucherOnServer,
   rejectInkVoucherOnServer,
+  restockInkOnServer,
 }
 
 export function syncInkDispenseWithServer(

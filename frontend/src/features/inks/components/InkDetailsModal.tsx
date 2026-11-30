@@ -8,6 +8,7 @@ import { recordAudit, usePermission } from '../../../shared/data/auth'
 import {
   inkDispensesStore,
   inksStore,
+  restockInkOnServer,
   syncInkDispenseWithServer,
   useDepartments,
   useEmployees,
@@ -25,6 +26,7 @@ import { isLowStock } from '../../../shared/data/types'
 import type { Ink } from '../../../shared/data/types'
 import { FALLBACK_COLOR } from './inkFallbackColor'
 import { Swatch } from './InkSwatch'
+import { localDateIso } from '../../../shared/data/dates'
 
 export function InkDetailsModal({
   ink,
@@ -83,7 +85,7 @@ export function InkDetailsModal({
       mode === 'dispense' ? Math.max(0, ink.quantity - parsed) : ink.quantity + parsed
 
     if (mode === 'dispense') {
-      const today = new Date().toISOString().slice(0, 10)
+      const today = localDateIso()
       const { department: chosenDept, scope, recipientName, recipientEmail } = resolvedRecipient
       const targetDesc =
         scope === 'personal' && recipientName
@@ -116,8 +118,12 @@ export function InkDetailsModal({
     } else {
       setSubmitting(true)
       try {
-        await inksStore.updateAsync({ ...ink, quantity: nextQuantity })
-        recordAudit('restocked', 'ink', `توريد ${parsed} من (${ink.model}) — المتوفر: ${nextQuantity}`, ink.id)
+        if (getStoredToken()) {
+          await restockInkOnServer(ink.id, parsed)
+        } else {
+          await inksStore.updateAsync({ ...ink, quantity: nextQuantity })
+          recordAudit('restocked', 'ink', `توريد ${parsed} من (${ink.model}) — المتوفر: ${nextQuantity}`, ink.id)
+        }
         onSuccess(`تمت إضافة ${parsed} إلى مخزون (${ink.model}) بنجاح`)
       } catch (err) {
         setTxError(err instanceof Error ? err.message : 'تعذر تحديث مخزون الحبر.')

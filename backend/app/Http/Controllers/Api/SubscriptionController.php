@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Subscription;
 use App\Services\SubscriptionNotificationService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,6 +34,23 @@ class SubscriptionController extends CrudController
             'cancelled' => ['sometimes', 'boolean'],
             'notes' => ['nullable', 'string'],
         ];
+    }
+
+    protected function prepareForSave(array $validated, ?Model $existing = null): array
+    {
+        // العمود NOT NULL والواجهة ترسل '' فيحوّلها Laravel إلى null → خطأ 500
+        if (array_key_exists('po_number', $validated) && $validated['po_number'] === null) {
+            $validated['po_number'] = '';
+        }
+
+        // حقلان يعبّران عن الإلغاء؛ نبقيهما متسقين حتى لا تعيد المهمة اليومية تفعيل اشتراك ملغى
+        if (($validated['status'] ?? null) === 'cancelled') {
+            $validated['cancelled'] = true;
+        } elseif (($validated['cancelled'] ?? false) === true) {
+            $validated['status'] = 'cancelled';
+        }
+
+        return $validated;
     }
 
     public function store(Request $request): JsonResponse

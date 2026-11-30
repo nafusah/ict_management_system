@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Mail\Transport\MicrosoftGraphTransport;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +24,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // تسجيل الدخول: 5 محاولات في الدقيقة لكل (بريد + IP)، و20 لكل IP، لمنع تخمين كلمات المرور
+        RateLimiter::for('login', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(5)->by('login:'.$email.'|'.$request->ip())->response(fn () => response()->json([
+                    'message' => 'محاولات دخول كثيرة. حاول مرة أخرى بعد دقيقة.',
+                ], 429)),
+                Limit::perMinute(20)->by('login-ip:'.$request->ip()),
+            ];
+        });
+
         Mail::extend('msgraph', function () {
             return new MicrosoftGraphTransport(
                 (string) config('services.msgraph.tenant_id', ''),

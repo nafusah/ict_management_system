@@ -380,7 +380,7 @@ function UserFormModal({
       nextErrors.email = 'يرجى إدخال اسم المستخدم فقط بدون مسافات (يُضاف @nafusah.com تلقائياً)'
     }
     if (!user && !password.trim()) nextErrors.password = 'يرجى إدخال كلمة مرور للمستخدم الجديد'
-    else if (password && password.length < 4) nextErrors.password = 'كلمة المرور يجب أن تكون 4 أحرف على الأقل'
+    else if (password && password.length < 8) nextErrors.password = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'
     if (permissions.length === 0) nextErrors.permissions = 'يرجى اختيار صلاحية واحدة على الأقل'
 
     if (Object.keys(nextErrors).length > 0) {

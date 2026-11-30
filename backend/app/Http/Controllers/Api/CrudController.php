@@ -39,6 +39,17 @@ abstract class CrudController extends Controller
         return $request->attributes->get('app_user');
     }
 
+    /**
+     * تهيئة البيانات بعد التحقق وقبل الحفظ (مثلاً تحويل null إلى قيمة العمود الافتراضية).
+     *
+     * @param array<string, mixed> $validated
+     * @return array<string, mixed>
+     */
+    protected function prepareForSave(array $validated, ?Model $existing = null): array
+    {
+        return $validated;
+    }
+
     public function index(): JsonResponse
     {
         $class = $this->modelClass();
@@ -50,7 +61,7 @@ abstract class CrudController extends Controller
     public function store(Request $request): JsonResponse
     {
         $snakeInput = $this->toSnake($request->all());
-        $validated = validator($snakeInput, $this->rules())->validate();
+        $validated = $this->prepareForSave(validator($snakeInput, $this->rules())->validate());
 
         $class = $this->modelClass();
         $item = null;
@@ -88,7 +99,7 @@ abstract class CrudController extends Controller
         $before = $item->toArray();
 
         $snakeInput = $this->toSnake($request->all());
-        $validated = validator($snakeInput, $this->rules($id))->validate();
+        $validated = $this->prepareForSave(validator($snakeInput, $this->rules($id))->validate(), $item);
         $item->update($validated);
         $after = $item->fresh()->toArray();
 

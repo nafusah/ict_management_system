@@ -11,6 +11,7 @@ import {
   resolveDispenseRecipient,
 } from './DispenseRecipientFields'
 import type { Classification, InkColorItem } from '../../../shared/data/types'
+import { localDateIso } from '../../../shared/data/dates'
 
 const NO_PRINTER = '__none__'
 
@@ -40,7 +41,7 @@ export function CreateVoucherModal({
   const employees = useEmployees()
   const availableInks = useMemo(() => inks.filter((i) => i.quantity > 0), [inks])
   const [recipient, setRecipient] = useState(() => createInitialRecipientState(departments, employees, 'shared'))
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [date, setDate] = useState(() => localDateIso())
   const [notes, setNotes] = useState('')
   const [rows, setRows] = useState<{ printerId: string; inkId: string; quantity: string }[]>([
     { printerId: '', inkId: '', quantity: '1' },
@@ -83,7 +84,7 @@ export function CreateVoucherModal({
 
   const resetForm = () => {
     setRecipient(createInitialRecipientState(departments, employees, 'shared'))
-    setDate(new Date().toISOString().slice(0, 10))
+    setDate(localDateIso())
     setNotes('')
     setRows([{ printerId: '', inkId: '', quantity: '1' }])
     setError('')

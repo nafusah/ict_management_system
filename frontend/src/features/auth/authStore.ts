@@ -175,8 +175,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!currentPassword || currentPassword.length < 4) {
       return { ok: false, error: 'أدخل كلمة المرور الحالية.' }
     }
-    if (!newPassword || newPassword.length < 4) {
-      return { ok: false, error: 'كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.' }
+    if (!newPassword || newPassword.length < 8) {
+      return { ok: false, error: 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.' }
     }
 
     if (session.token) {

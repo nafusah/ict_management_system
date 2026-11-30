@@ -39,6 +39,7 @@ import { CreateVoucherModal } from './components/CreateVoucherModal'
 import { VoucherDetailModal } from './components/VoucherDetailModal'
 import { ApproveDispenseModal } from './components/ApproveDispenseModal'
 import { RejectVoucherModal } from './components/RejectVoucherModal'
+import { localDateIso } from '../../shared/data/dates'
 
 const PAGE_SIZE = 10
 
@@ -142,7 +143,7 @@ export default function InkVouchersPage() {
             )
           }
         }
-        const today = new Date().toISOString().slice(0, 10)
+        const today = localDateIso()
         const nowIso = new Date().toISOString()
         for (const item of approving.items) {
           const currentInk = inksStore.getAll().find((i) => i.id === item.inkId)!

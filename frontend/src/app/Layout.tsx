@@ -974,8 +974,8 @@ function ChangePasswordModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
-    if (newPassword.length < 4) {
-      setError('كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.')
+    if (newPassword.length < 8) {
+      setError('كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.')
       return
     }
     if (newPassword !== confirmPassword) {
