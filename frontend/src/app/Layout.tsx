@@ -573,7 +573,7 @@ export default function Layout() {
   }, [current])
 
   useEffect(() => {
-    window.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }, [location.pathname])
 
   return (
@@ -847,11 +847,12 @@ export default function Layout() {
             showLoginLoader ? 'opacity-0' : 'auth-main-enter',
           )}
         >
-          <div key={location.pathname} className="page-transition">
-            <Suspense fallback={<PageLoader />}>
+          {/* Suspense خارج الحاوية: تبقى الصفحة الحالية ظاهرة حتى تجهز التالية بدل وميض شاشة التحميل */}
+          <Suspense fallback={<PageLoader />}>
+            <div key={location.pathname} className="page-transition">
               <Outlet />
-            </Suspense>
-          </div>
+            </div>
+          </Suspense>
         </main>
       </div>
       </div>

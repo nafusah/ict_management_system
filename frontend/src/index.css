@@ -32,19 +32,28 @@ body {
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
+/* الانتقال بين الصفحات: ظهور تدريجي ناعم مع ارتفاع خفيف، ثم أقسام الصفحة بالتتابع */
 .page-transition {
-  animation: page-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  animation: page-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
+
+.page-transition > * > * {
+  animation: page-enter 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.page-transition > * > *:nth-child(2) { animation-delay: 50ms; }
+.page-transition > * > *:nth-child(3) { animation-delay: 100ms; }
+.page-transition > * > *:nth-child(4) { animation-delay: 150ms; }
+.page-transition > * > *:nth-child(n + 5) { animation-delay: 200ms; }
 
 @keyframes modal-enter {
   from {
