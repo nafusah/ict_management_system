@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { ListSkeleton } from '../../shared/components/Skeleton'
 import { CheckCircle2, Eye, Plus, Printer, Trash2, XCircle } from 'lucide-react'
 import { InkReceiptModal, type InkReceiptData } from './components/InkReceiptModal'
-import { Illustration, Illustrations } from '../../shared/components/Illustrations'
+import { Illustration } from '../../shared/components/Illustrations'
+import { Illustrations } from '../../shared/components/illustrationSvgs'
 import {
   Button,
   ConfirmDelete,

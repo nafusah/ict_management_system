@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarClock, CalendarX, ClipboardX, ShieldCheck } from 'lucide-react'
-import { cx } from '../../../shared/components/ui'
+import { cx } from '../../../shared/lib/cx'
 import { usePermission } from '../../../shared/data/auth'
 import { useDataLoading, useSubscriptionCategories, useSubscriptions } from '../../../shared/data/store'
 import { SUBSCRIPTION_CATEGORIES, SUBSCRIPTION_STATUSES, daysUntilExpiry, getSubscriptionStatus } from '../../../shared/data/types'

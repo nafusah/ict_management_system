@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronDown, Cloud, Globe, Layers, Monitor, ShieldCheck, Wifi } from 'lucide-react'
-import { Button, PageHeader, Pill, SearchInput, cx } from '../../shared/components/ui'
+import { Button, PageHeader, Pill, SearchInput } from '../../shared/components/ui'
+import { cx } from '../../shared/lib/cx'
 import { usePermission } from '../../shared/data/auth'
 import { useProviders, useSubscriptionCategories, useSubscriptions } from '../../shared/data/store'
 import {

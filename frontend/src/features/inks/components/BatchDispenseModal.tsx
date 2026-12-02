@@ -13,11 +13,8 @@ import {
   useInkColors,
   useInks,
 } from '../../../shared/data/store'
-import {
-  DispenseRecipientFields,
-  createInitialRecipientState,
-  resolveDispenseRecipient,
-} from './DispenseRecipientFields'
+import { DispenseRecipientFields } from './DispenseRecipientFields'
+import { createInitialRecipientState, resolveDispenseRecipient } from '../dispenseRecipient'
 import { QuantityStepper } from './QuantityStepper'
 import { localDateIso } from '../../../shared/data/dates'
 

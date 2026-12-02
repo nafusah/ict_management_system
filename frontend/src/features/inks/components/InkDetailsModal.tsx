@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowDownToLine, ArrowUpFromLine, Minus, Pencil, Plus, Printer } from 'lucide-react'
-import { Illustration, Illustrations } from '../../../shared/components/Illustrations'
-import { Button, IconButton, Modal, Pill, TextInput, cx } from '../../../shared/components/ui'
+import { Illustration } from '../../../shared/components/Illustrations'
+import { Illustrations } from '../../../shared/components/illustrationSvgs'
+import { Button, IconButton, Modal, Pill, TextInput } from '../../../shared/components/ui'
+import { cx } from '../../../shared/lib/cx'
 import { getStoredToken } from '../../../shared/data/api'
 import { recordAudit, usePermission } from '../../../shared/data/auth'
 import {
@@ -16,11 +18,8 @@ import {
   useInkDispenses,
   usePrinterTypes,
 } from '../../../shared/data/store'
-import {
-  DispenseRecipientFields,
-  createInitialRecipientState,
-  resolveDispenseRecipient,
-} from './DispenseRecipientFields'
+import { DispenseRecipientFields } from './DispenseRecipientFields'
+import { createInitialRecipientState, resolveDispenseRecipient } from '../dispenseRecipient'
 import { InkReceiptModal, type InkReceiptData } from './InkReceiptModal'
 import { isLowStock } from '../../../shared/data/types'
 import type { Ink } from '../../../shared/data/types'

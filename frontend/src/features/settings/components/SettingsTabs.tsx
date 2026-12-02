@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { Bell, BookOpen, ClockCounterClockwise, IdentificationCard, SlidersHorizontal, Users } from '@phosphor-icons/react'
-import { cx } from '../../../shared/components/ui'
+import { cx } from '../../../shared/lib/cx'
 import { useCurrentPermissions } from '../../../shared/data/auth'
 import type { Permission } from '../../../shared/data/types'
 

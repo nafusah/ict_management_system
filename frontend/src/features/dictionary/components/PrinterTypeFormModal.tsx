@@ -3,11 +3,8 @@ import { ImagePlus, Printer, X } from 'lucide-react'
 import { Button, Field, Modal, SelectInput, TextInput } from '../../../shared/components/ui'
 import { useBrands, useInkColors } from '../../../shared/data/store'
 import type { Ink, PrinterTypeItem } from '../../../shared/data/types'
-import {
-  InkColorSetSelector,
-  findColorIdsByPreset,
-  type ColorInkRow,
-} from '../../inks/components/InkColorSetSelector'
+import { InkColorSetSelector, type ColorInkRow } from '../../inks/components/InkColorSetSelector'
+import { findColorIdsByPreset } from '../../inks/inkColorPresets'
 
 function resizeImageToDataUrl(file: File, maxSize = 360): Promise<string> {
   return new Promise((resolve, reject) => {

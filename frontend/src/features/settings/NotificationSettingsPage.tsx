@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Clock, Droplets, Info, KeyRound, MonitorSmartphone, Plus, Send, Target, X } from 'lucide-react'
 import { SettingsTabs } from './components/SettingsTabs'
-import { Button, Field, PageHeader, TextInput, Toast, cx } from '../../shared/components/ui'
+import { Button, Field, PageHeader, TextInput, Toast } from '../../shared/components/ui'
+import { cx } from '../../shared/lib/cx'
 import {
   fetchSettingsFromApi,
   saveSettingsToApi,

@@ -5,11 +5,8 @@ import { QuantityStepper } from './QuantityStepper'
 import { Button, Field, IconButton, Modal, SearchableSelect, TextInput } from '../../../shared/components/ui'
 import { OTHER } from '../../../shared/data/options'
 import { useDepartments, useEmployees, useInks } from '../../../shared/data/store'
-import {
-  DispenseRecipientFields,
-  createInitialRecipientState,
-  resolveDispenseRecipient,
-} from './DispenseRecipientFields'
+import { DispenseRecipientFields } from './DispenseRecipientFields'
+import { createInitialRecipientState, resolveDispenseRecipient } from '../dispenseRecipient'
 import type { Classification, InkColorItem } from '../../../shared/data/types'
 import { localDateIso } from '../../../shared/data/dates'
 

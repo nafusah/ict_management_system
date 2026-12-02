@@ -2,21 +2,8 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarRange, FolderKanban, Pencil, Plus, Target, Trash2, UserRound, X } from 'lucide-react'
-import {
-  Button,
-  ConfirmDelete,
-  Field,
-  FilterChip,
-  IconButton,
-  Modal,
-  PageHeader,
-  Pill,
-  SearchableSelect,
-  SelectInput,
-  TextInput,
-  Toast,
-  cx,
-} from '../../shared/components/ui'
+import { Button, ConfirmDelete, Field, FilterChip, IconButton, Modal, PageHeader, Pill, SearchableSelect, SelectInput, TextInput, Toast } from '../../shared/components/ui'
+import { cx } from '../../shared/lib/cx'
 import { CardGridSkeleton } from '../../shared/components/Skeleton'
 import { usePermission } from '../../shared/data/auth'
 import { useDataLoading, useEmployees } from '../../shared/data/store'

@@ -1,21 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { TableRowsSkeleton } from '../../shared/components/Skeleton'
 import { Building2, Pencil, Plus, Trash2, Users } from 'lucide-react'
-import {
-  Button,
-  ConfirmDelete,
-  Field,
-  IconButton,
-  Modal,
-  PageHeader,
-  Pagination,
-  Pill,
-  SearchInput,
-  SelectInput,
-  TextInput,
-  Toast,
-  cx,
-} from '../../shared/components/ui'
+import { Button, ConfirmDelete, Field, IconButton, Modal, PageHeader, Pagination, Pill, SearchInput, SelectInput, TextInput, Toast } from '../../shared/components/ui'
+import { cx } from '../../shared/lib/cx'
 import { SettingsTabs } from './components/SettingsTabs'
 import { recordAudit } from '../../shared/data/auth'
 import { departmentsStore, employeesStore, useDepartments, useEmployees, useDataLoading } from '../../shared/data/store'

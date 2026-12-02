@@ -2,23 +2,8 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle, CheckCircle2, Circle, FolderKanban, Pencil, Plus, Target, Trash2, X } from 'lucide-react'
-import {
-  Button,
-  ConfirmDelete,
-  Field,
-  FilterChip,
-  IconButton,
-  Modal,
-  PageHeader,
-  Pagination,
-  Pill,
-  SearchInput,
-  SearchableSelect,
-  SelectInput,
-  TextInput,
-  Toast,
-  cx,
-} from '../../shared/components/ui'
+import { Button, ConfirmDelete, Field, FilterChip, IconButton, Modal, PageHeader, Pagination, Pill, SearchInput, SearchableSelect, SelectInput, TextInput, Toast } from '../../shared/components/ui'
+import { cx } from '../../shared/lib/cx'
 import { ListSkeleton } from '../../shared/components/Skeleton'
 import { usePermission } from '../../shared/data/auth'
 import { useDataLoading, useDepartments, useEmployees } from '../../shared/data/store'

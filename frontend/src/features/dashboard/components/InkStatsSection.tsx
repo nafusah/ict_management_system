@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, PackageX, Printer, TrendingUp } from 'lucide-react'
-import { cx } from '../../../shared/components/ui'
+import { cx } from '../../../shared/lib/cx'
 import { useDataLoading, useInkColors, useInkDispenses, useInks, usePrinterTypes } from '../../../shared/data/store'
 import { isLowStock } from '../../../shared/data/types'
 import type { Ink } from '../../../shared/data/types'

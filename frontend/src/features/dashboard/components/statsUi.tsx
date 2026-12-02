@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cx } from '../../../shared/components/ui'
+import { cx } from '../../../shared/lib/cx'
 import { Skeleton } from '../../../shared/components/Skeleton'
 import type { Row } from './statsUtils'
 

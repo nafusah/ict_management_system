@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { Illustration, Illustrations } from '../../shared/components/Illustrations'
+import { Illustration } from '../../shared/components/Illustrations'
+import { Illustrations } from '../../shared/components/illustrationSvgs'
 import { DictionaryTabs } from './components/DictionaryTabs'
 import {
   Button,

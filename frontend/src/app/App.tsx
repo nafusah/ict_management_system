@@ -6,7 +6,7 @@ import { PageLoader } from './PageLoader'
 import SplashIntro from '../shared/components/SplashIntro'
 import LoginPage from '../features/auth/LoginPage'
 import { useAuth, useCurrentPermissions, usePermission } from '../shared/data/auth'
-import { DICTIONARY_TABS } from '../features/dictionary/components/DictionaryTabs'
+import { DICTIONARY_TABS } from '../features/dictionary/dictionaryTabs'
 import type { Permission } from '../shared/data/types'
 
 // كل صفحة تتحمل وقت ما تنفتح (code splitting)

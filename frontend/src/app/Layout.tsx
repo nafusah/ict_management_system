@@ -20,7 +20,7 @@ import {
   type NavIconProps,
 } from '../shared/components/NavIcons'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { DICTIONARY_TABS } from '../features/dictionary/components/DictionaryTabs'
+import { DICTIONARY_TABS } from '../features/dictionary/dictionaryTabs'
 import {
   Bell,
   CaretDown,
@@ -42,7 +42,9 @@ import { logout, useAuth, useCurrentPermissions, usePermission } from '../shared
 import { useInkColors, useInkVouchers, useInks, useSubscriptions } from '../shared/data/store'
 import { daysUntilExpiry, getSubscriptionStatus, isLowStock } from '../shared/data/types'
 import type { Permission } from '../shared/data/types'
-import { Button, Field, Modal, Pill, TextInput, Toast, cx, useFocusTrap } from '../shared/components/ui'
+import { Button, Field, Modal, Pill, TextInput, Toast } from '../shared/components/ui'
+import { useFocusTrap } from '../shared/hooks/useFocusTrap'
+import { cx } from '../shared/lib/cx'
 
 type NavItem = {
   to: string

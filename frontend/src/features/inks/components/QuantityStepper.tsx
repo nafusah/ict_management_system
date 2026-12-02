@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react'
-import { cx } from '../../../shared/components/ui'
+import { cx } from '../../../shared/lib/cx'
 
 export function QuantityStepper({
   value,

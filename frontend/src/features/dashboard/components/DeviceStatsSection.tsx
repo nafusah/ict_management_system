@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Building2, ChevronDown, ClipboardX, Copy, Users } from 'lucide-react'
-import { cx } from '../../../shared/components/ui'
+import { cx } from '../../../shared/lib/cx'
 import { usePermission } from '../../../shared/data/auth'
 import { useDataLoading, useDevices, useDeviceTypes, useEmployees } from '../../../shared/data/store'
 import { DEVICE_KINDS, DEVICE_LOCATIONS } from '../../../shared/data/types'

@@ -2,18 +2,8 @@ import { useMemo, useState } from 'react'
 import { ListSkeleton } from '../../shared/components/Skeleton'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpFromLine, Pencil, Plus, Printer, Trash2 } from 'lucide-react'
-import {
-  Button,
-  ConfirmDelete,
-  FilterChip,
-  IconButton,
-  PageHeader,
-  Pagination,
-  Pill,
-  SearchInput,
-  Toast,
-  cx,
-} from '../../shared/components/ui'
+import { Button, ConfirmDelete, FilterChip, IconButton, PageHeader, Pagination, Pill, SearchInput, Toast } from '../../shared/components/ui'
+import { cx } from '../../shared/lib/cx'
 import { recordAudit, usePermission } from '../../shared/data/auth'
 import { inksStore, useInkColors, useInks, usePrinterTypes, useDataLoading } from '../../shared/data/store'
 import { isLowStock } from '../../shared/data/types'
