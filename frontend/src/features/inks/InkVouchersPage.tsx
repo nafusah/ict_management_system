@@ -121,7 +121,7 @@ export default function InkVouchersPage() {
 
   // حذف أذونات الصرف متاح لمدير النظام فقط (صلاحية إدارة الإعدادات والمستخدمين)
   const isAdmin = usePermission('settings.manage')
-  const canDeleteVoucher = (v: InkVoucher) => isAdmin && v.status !== 'dispensed'
+  const canDeleteVoucher = isAdmin
 
   const handleConfirmDispense = async () => {
     if (!approving || busy) return
@@ -231,10 +231,22 @@ export default function InkVouchersPage() {
         await deleteInkVoucherOnServer(deleting.id)
         void auditLogsStore.hydrate()
       } else {
+        if (deleting.status === 'dispensed') {
+          for (const item of deleting.items) {
+            const currentInk = inksStore.getAll().find((i) => i.id === item.inkId)
+            if (currentInk) inksStore.update({ ...currentInk, quantity: currentInk.quantity + item.quantity })
+          }
+        }
         inkVouchersStore.remove(deleting.id)
         recordAudit('deleted', 'ink_voucher', `حذف إذن الصرف (${deleting.id})`, deleting.id)
       }
-      setToast({ message: `تم حذف إذن الصرف (${deleting.id}).`, tone: 'green' })
+      setToast({
+        message:
+          deleting.status === 'dispensed'
+            ? `تم حذف إذن الصرف (${deleting.id}) وإرجاع الكميات إلى المخزون.`
+            : `تم حذف إذن الصرف (${deleting.id}).`,
+        tone: 'green',
+      })
       setDeleting(null)
       if (viewing?.id === deleting.id) setViewing(null)
     } catch (err) {
@@ -461,7 +473,7 @@ export default function InkVouchersPage() {
                               </IconButton>
                             </>
                           )}
-                          {canDeleteVoucher(v) && (
+                          {canDeleteVoucher && (
                             <IconButton
                               label="حذف الإذن"
                               className="hover:bg-red-50 hover:text-red-600"
@@ -610,6 +622,11 @@ export default function InkVouchersPage() {
       <ConfirmDelete
         open={Boolean(deleting)}
         itemName={deleting ? `إذن الصرف ${deleting.id}` : ''}
+        note={
+          deleting?.status === 'dispensed'
+            ? 'هذا الإذن تم صرفه: ستُرجع كمياته إلى المخزون وتُحذف سجلات الصرف المرتبطة به من التقارير.'
+            : undefined
+        }
         onCancel={() => !busy && setDeleting(null)}
         onConfirm={handleDelete}
       />

@@ -433,11 +433,14 @@ export function Modal({
 export function ConfirmDelete({
   open,
   itemName,
+  note,
   onCancel,
   onConfirm,
 }: {
   open: boolean
   itemName: string
+  /** ملاحظة إضافية تظهر أسفل رسالة التأكيد (مثل أثر الحذف على المخزون). */
+  note?: ReactNode
   onCancel: () => void
   onConfirm: () => void
 }) {
@@ -459,6 +462,7 @@ export function ConfirmDelete({
       <p className="text-sm leading-7 text-slate-700">
         سيُحذف <strong className="font-bold text-slate-900">{itemName}</strong> نهائيًا من السجل.
       </p>
+      {note && <p className="mt-2 text-xs leading-6 text-amber-700">{note}</p>}
     </Modal>
   )
 }

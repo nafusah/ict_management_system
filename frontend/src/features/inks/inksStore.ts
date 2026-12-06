@@ -49,8 +49,16 @@ export async function rejectInkVoucherOnServer(voucherId: string, notes?: string
 }
 
 export async function deleteInkVoucherOnServer(voucherId: string): Promise<void> {
-  await request.delete(`/ink-vouchers/${encodeURIComponent(voucherId)}`)
+  const res = await request.delete<{ deleted: boolean; inks?: Ink[] }>(
+    `/ink-vouchers/${encodeURIComponent(voucherId)}`,
+  )
   inkVouchersStore.setAll(inkVouchersStore.getAll().filter((v) => v.id !== voucherId))
+  // حذف إذن مصروف يُرجع الكميات إلى المخزون ويحذف سجلات الصرف المرتبطة به
+  if (res?.inks?.length) {
+    const updatedMap = new Map(res.inks.map((i) => [i.id, i]))
+    inksStore.setAll(inksStore.getAll().map((i) => updatedMap.get(i.id) ?? i))
+    void inkDispensesStore.hydrate()
+  }
 }
 
 /** توريد: يضيف الكمية إلى المخزون الحالي في الخادم بدل إرسال رقم مطلق محسوب محلياً. */

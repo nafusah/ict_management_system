@@ -157,6 +157,7 @@ class InkVoucherController extends Controller
                 $ink->decrement('quantity', $qty);
                 InkDispense::create([
                     'ink_id' => $ink->id,
+                    'voucher_id' => $voucher->id,
                     'department' => $voucher->department,
                     'scope' => $voucher->scope ?? 'shared',
                     'recipient_name' => $voucher->recipient_name,
@@ -263,32 +264,78 @@ class InkVoucherController extends Controller
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        /** @var InkVoucher $voucher */
-        $voucher = InkVoucher::query()->findOrFail($id);
-
-        if ($voucher->status === 'dispensed') {
-            abort(422, 'لا يمكن حذف إذن تم صرفه بالفعل.');
-        }
-
         $user = $this->currentUser($request);
         if (! $user || ! $user->hasPermission('settings.manage')) {
             abort(403, 'حذف أذونات الصرف متاح لمدير النظام فقط.');
         }
 
-        $before = $voucher->toArray();
-        $voucher->delete();
+        $result = DB::transaction(function () use ($id) {
+            /** @var InkVoucher $voucher */
+            $voucher = InkVoucher::query()->lockForUpdate()->findOrFail($id);
+            $before = $voucher->toArray();
+            $updatedInks = [];
+            $restoredParts = [];
+
+            if ($voucher->status === 'dispensed') {
+                $merged = [];
+                foreach ($voucher->items ?? [] as $row) {
+                    $inkId = (string) ($row['inkId'] ?? '');
+                    $qty = (int) ($row['quantity'] ?? 0);
+                    if ($inkId && $qty > 0) {
+                        $merged[$inkId] = ($merged[$inkId] ?? 0) + $qty;
+                    }
+                }
+
+                // سجلات الصرف المرتبطة بالإذن مباشرة (الأذونات المصروفة بعد إضافة voucher_id)
+                $linked = InkDispense::query()->where('voucher_id', $voucher->id)->get();
+                $dispenseDate = ($voucher->dispensed_at ? $voucher->dispensed_at : now())->toDateString();
+
+                foreach ($merged as $inkId => $qty) {
+                    $dispense = $linked->firstWhere('ink_id', $inkId)
+                        // أذونات قديمة بلا voucher_id: نطابق السجل بتفاصيله
+                        ?? InkDispense::query()
+                            ->whereNull('voucher_id')
+                            ->where('ink_id', $inkId)
+                            ->where('department', $voucher->department)
+                            ->where('scope', $voucher->scope ?? 'shared')
+                            ->where('recipient_name', $voucher->recipient_name)
+                            ->where('quantity', $qty)
+                            ->whereDate('date', $dispenseDate)
+                            ->first();
+                    $dispense?->delete();
+
+                    /** @var Ink|null $ink */
+                    $ink = Ink::query()->lockForUpdate()->find($inkId);
+                    if (! $ink) {
+                        continue; // الصنف حُذف من المخزون؛ لا شيء لإرجاعه
+                    }
+                    $ink->increment('quantity', $qty);
+                    $updatedInks[] = $this->toCamel($ink->fresh()->toArray());
+                    $restoredParts[] = "{$qty} × {$ink->model}";
+                }
+            }
+
+            $voucher->delete();
+
+            return ['before' => $before, 'inks' => $updatedInks, 'restored' => $restoredParts];
+        });
+
+        $description = "حذف إذن الصرف ({$id})";
+        if ($result['restored'] !== []) {
+            $description .= ' وإرجاع الكميات إلى المخزون: '.implode('، ', $result['restored']);
+        }
 
         AuditLog::record(
             $user,
             'deleted',
             'ink_voucher',
             $id,
-            "حذف إذن الصرف ({$id})",
-            $before,
+            $description,
+            $result['before'],
             null,
             $request,
         );
 
-        return response()->json(['deleted' => true]);
+        return response()->json(['deleted' => true, 'inks' => $result['inks']]);
     }
 }
