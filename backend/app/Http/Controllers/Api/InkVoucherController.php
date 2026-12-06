@@ -271,12 +271,8 @@ class InkVoucherController extends Controller
         }
 
         $user = $this->currentUser($request);
-        if (
-            $user
-            && ! $user->hasAnyPermission(['inks.vouchers.approve'])
-            && $voucher->requester_id !== $user->id
-        ) {
-            abort(403, 'يمكنك حذف أذونات الصرف التي أنشأتها فقط.');
+        if (! $user || ! $user->hasPermission('settings.manage')) {
+            abort(403, 'حذف أذونات الصرف متاح لمدير النظام فقط.');
         }
 
         $before = $voucher->toArray();

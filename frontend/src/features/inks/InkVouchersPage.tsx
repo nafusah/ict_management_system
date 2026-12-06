@@ -119,11 +119,9 @@ export default function InkVouchersPage() {
   const current = Math.min(page, pageCount)
   const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
 
-  const canDeleteVoucher = (v: InkVoucher) => {
-    if (v.status === 'dispensed') return false
-    if (canApprove) return true
-    return canCreate && Boolean(session?.userId && v.requesterId === session.userId)
-  }
+  // حذف أذونات الصرف متاح لمدير النظام فقط (صلاحية إدارة الإعدادات والمستخدمين)
+  const isAdmin = usePermission('settings.manage')
+  const canDeleteVoucher = (v: InkVoucher) => isAdmin && v.status !== 'dispensed'
 
   const handleConfirmDispense = async () => {
     if (!approving || busy) return

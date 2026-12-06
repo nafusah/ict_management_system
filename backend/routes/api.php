@@ -61,7 +61,7 @@ Route::middleware('auth.api')->group(function () {
     Route::post('ink-vouchers', [InkVoucherController::class, 'store'])->middleware('permission:inks.vouchers.create,inks.vouchers.approve');
     Route::post('ink-vouchers/{id}/dispense', [InkVoucherController::class, 'dispense'])->middleware('permission:inks.vouchers.approve');
     Route::post('ink-vouchers/{id}/reject', [InkVoucherController::class, 'reject'])->middleware('permission:inks.vouchers.approve');
-    Route::delete('ink-vouchers/{id}', [InkVoucherController::class, 'destroy'])->middleware('permission:inks.vouchers.create,inks.vouchers.approve');
+    Route::delete('ink-vouchers/{id}', [InkVoucherController::class, 'destroy'])->middleware('permission:settings.manage');
 
     // Subscriptions
     Route::get('subscriptions', [SubscriptionController::class, 'index'])->middleware('permission:subscriptions.view,subscriptions.manage,dashboard.subscriptions,reports.subscriptions');
