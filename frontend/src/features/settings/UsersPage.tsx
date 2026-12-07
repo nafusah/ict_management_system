@@ -532,7 +532,7 @@ function UserFormModal({
                         key={perm}
                         title={locked ? 'صلاحية حصرية: لا يمنحها أو يسحبها إلا من يملكها' : undefined}
                         className={cx(
-                          'flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors',
+                          'relative flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors',
                           locked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
                           checked
                             ? 'border-slate-900 bg-white font-semibold text-slate-900'

@@ -224,7 +224,7 @@ export function InkForm({
                 <label
                   key={c.id}
                   className={cx(
-                    'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors',
+                    'relative flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors',
                     'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-slate-900',
                     color === c.id ? 'border-slate-900 bg-slate-50 font-semibold' : 'border-slate-300 hover:border-slate-400',
                   )}
