@@ -108,24 +108,35 @@ export default function PrintersInksPage() {
             const isOpen = openPrinterId === pt.id
 
             return (
+              /*
+               * From Uiverse.io by EmmaxPlay - https://uiverse.io/EmmaxPlay/curvy-stingray-36
+               * MIT License, Copyright (c) EmmaxPlay
+               */
               <div
                 key={pt.id}
                 className={cx(
-                  'overflow-hidden surface-card transition-[border-color,box-shadow]',
-                  isOpen ? 'border-slate-900 ring-1 ring-slate-900/10' : 'hover:shadow-md',
+                  'z-[1] overflow-hidden rounded-lg bg-[#011522] text-white transition-shadow',
+                  isOpen ? 'shadow-lg ring-1 ring-white/15' : 'hover:shadow-lg',
                 )}
               >
+                {/* شريط الدوائر الثلاث أعلى البطاقة، بنفس ترتيب النافذة الأصلي (من اليسار) */}
+                <div dir="ltr" aria-hidden="true" className="flex items-center p-[9px]">
+                  <span className="px-1"><span className="inline-block size-2.5 rounded-full bg-[#ff605c] p-px" /></span>
+                  <span className="px-1"><span className="inline-block size-2.5 rounded-full bg-[#ffbd44] p-px" /></span>
+                  <span className="px-1"><span className="inline-block size-2.5 rounded-full bg-[#00ca4e] p-px" /></span>
+                </div>
+
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenPrinterId((cur) => (cur === pt.id ? null : pt.id))}
-                  className="w-full cursor-pointer p-4 text-start transition-colors hover:bg-slate-50/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                  className="w-full cursor-pointer px-4 pt-1 pb-4 text-start transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
                 >
                   {pt.image ? (
                     <img
                       src={pt.image}
                       alt={`صورة طابعة ${pt.name}`}
-                      className="mx-auto h-28 w-auto max-w-full rounded-lg object-contain"
+                      className="mx-auto h-28 w-auto max-w-full rounded-md object-contain"
                     />
                   ) : (
                     <Illustration
@@ -136,19 +147,19 @@ export default function PrintersInksPage() {
                   )}
                   <div className="mt-4 flex items-baseline justify-between gap-2">
                     <div className="flex min-w-0 items-baseline gap-2">
-                      <span className="text-3xl font-extrabold tabular-nums">{total}</span>
-                      <span className="line-clamp-2 text-sm font-semibold text-slate-700">
+                      <span className="text-3xl font-extrabold text-white tabular-nums">{total}</span>
+                      <span className="line-clamp-2 text-sm font-semibold text-slate-300">
                         <bdi>{pt.name}</bdi>
                       </span>
                     </div>
                     <ChevronDown
                       className={cx(
                         'size-4 shrink-0 text-slate-400 transition-transform duration-200',
-                        isOpen && 'rotate-180 text-slate-900',
+                        isOpen && 'rotate-180 text-white',
                       )}
                     />
                   </div>
-                  <div className="mt-2 text-xs text-slate-500">
+                  <div className="mt-2 text-xs text-slate-400">
                     {items.length === 0 ? (
                       'لا توجد أحبار مربوطة'
                     ) : low === 0 ? (
@@ -162,13 +173,13 @@ export default function PrintersInksPage() {
                 </button>
 
                 {isOpen && (
-                  <div className="page-transition border-t border-slate-200 bg-slate-50/70 p-3">
+                  <div className="page-transition border-t border-white/10 bg-white/[0.04] p-3">
                     {items.length === 0 ? (
-                      <p className="py-2 text-center text-xs text-slate-500">
+                      <p className="py-2 text-center text-xs text-slate-400">
                         لا توجد أحبار مربوطة بهذه الطابعة.
                       </p>
                     ) : (
-                      <ul className="divide-y divide-slate-200/80">
+                      <ul className="divide-y divide-white/10">
                         {items.map((ink) => {
                           const color = colorMap[ink.color]
                           const lowInk = isLowStock(ink)
@@ -177,14 +188,14 @@ export default function PrintersInksPage() {
                               <div className="flex min-w-0 items-center gap-2">
                                 <span
                                   aria-hidden="true"
-                                  className="size-2.5 shrink-0 rounded-full border border-black/10"
+                                  className="size-2.5 shrink-0 rounded-full"
                                   style={{ background: color?.primary ?? '#64748b' }}
                                 />
                                 <div className="min-w-0">
-                                  <div className="truncate text-xs font-bold text-slate-900">
+                                  <div className="truncate text-xs font-bold text-white">
                                     <bdi>{ink.model}</bdi>
                                   </div>
-                                  <div className="text-[11px] text-slate-500">
+                                  <div className="text-[11px] text-slate-400">
                                     {color ? `${color.name} (${color.code})` : ink.color}
                                   </div>
                                 </div>
@@ -201,7 +212,7 @@ export default function PrintersInksPage() {
                     {canViewInks && (
                       <Link
                         to={`/inks/printers/${pt.id}`}
-                        className="mt-3 block rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-center text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900"
+                        className="mt-3 block rounded-md bg-white/10 px-3 py-1.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
                       >
                         إدارة أحبار الطابعة ←
                       </Link>
