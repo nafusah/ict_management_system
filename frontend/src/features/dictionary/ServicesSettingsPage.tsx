@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
-import { Building2, KeyRound, Layers, Mail, Pencil, Phone, Plus, Trash2 } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { Building2, ImagePlus, KeyRound, Layers, Mail, Pencil, Phone, Plus, Trash2, X } from 'lucide-react'
 import { DictionaryTabs } from './components/DictionaryTabs'
+import { resizeImageToDataUrl } from '../../shared/lib/image'
 import { Button, ConfirmDelete, Field, IconButton, Modal, PageHeader, Pill, SelectInput, TextInput } from '../../shared/components/ui'
 import {
   providersStore,
@@ -107,16 +108,16 @@ export default function ServicesSettings() {
         kind={modal?.kind ?? 'service'}
         item={modal?.item ?? null}
         onClose={() => setModal(null)}
-        onSave={({ name, email, phone, icon }) => {
+        onSave={({ name, email, phone, icon, image }) => {
           if (!modal) return
           if (modal.kind === 'service') {
             if (modal.item) servicesStore.update({ id: modal.item.id, name })
             else servicesStore.add({ name })
           } else if (modal.kind === 'category') {
             if (modal.item) {
-              subscriptionCategoriesStore.update({ id: modal.item.id, name, icon: icon ?? 'layers' })
+              subscriptionCategoriesStore.update({ id: modal.item.id, name, icon: icon ?? 'layers', image: image ?? null })
             } else {
-              subscriptionCategoriesStore.add({ name, icon: icon ?? 'layers' })
+              subscriptionCategoriesStore.add({ name, icon: icon ?? 'layers', image: image ?? null })
             }
           } else {
             if (modal.item) providersStore.update({ id: modal.item.id, name, email, phone })
@@ -247,14 +248,17 @@ function NameFormModal({
 }: {
   open: boolean
   kind: TargetKind
-  item: { id: string; name: string; email?: string; phone?: string; icon?: SubscriptionCategoryIcon } | null
+  item: { id: string; name: string; email?: string; phone?: string; icon?: SubscriptionCategoryIcon; image?: string | null } | null
   onClose: () => void
-  onSave: (data: { name: string; email?: string; phone?: string; icon?: SubscriptionCategoryIcon }) => void
+  onSave: (data: { name: string; email?: string; phone?: string; icon?: SubscriptionCategoryIcon; image?: string | null }) => void
 }) {
   const [name, setName] = useState(item?.name ?? '')
   const [email, setEmail] = useState(item?.email ?? '')
   const [phone, setPhone] = useState(item?.phone ?? '')
   const [icon, setIcon] = useState<SubscriptionCategoryIcon>(item?.icon ?? 'layers')
+  const [image, setImage] = useState<string | null>(item?.image ?? null)
+  const [imageError, setImageError] = useState<string | undefined>()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [errors, setErrors] = useState<{ name?: string; email?: string; phone?: string }>({})
   const [lastKey, setLastKey] = useState('')
 
@@ -266,6 +270,8 @@ function NameFormModal({
       setEmail(item?.email ?? '')
       setPhone(item?.phone ?? '')
       setIcon(item?.icon ?? 'layers')
+      setImage(item?.image ?? null)
+      setImageError(undefined)
       setErrors({})
     }
   }
@@ -273,6 +279,26 @@ function NameFormModal({
   const isService = kind === 'service'
   const isCategory = kind === 'category'
   const isProvider = kind === 'provider'
+
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setImageError('يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP).')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.')
+      return
+    }
+    try {
+      setImage(await resizeImageToDataUrl(file, 256))
+      setImageError(undefined)
+    } catch {
+      setImageError('تعذر تحميل الصورة، جرب صورة أخرى.')
+    }
+  }
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const nextErrors: { name?: string; email?: string; phone?: string } = {}
@@ -296,6 +322,7 @@ function NameFormModal({
       email: isProvider ? email.trim() : undefined,
       phone: isProvider ? phone.trim() : undefined,
       icon: isCategory ? icon : undefined,
+      image: isCategory ? image : undefined,
     })
   }
 
@@ -354,7 +381,52 @@ function NameFormModal({
         </Field>
 
         {isCategory && (
-          <Field label="الأيقونة">
+          <Field label="صورة التصنيف (اختياري)" hint="تظهر بدل الأيقونة في بطاقة التصنيف." error={imageError}>
+            {() => (
+              <div className="flex items-center gap-4">
+                <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                  {image ? (
+                    <>
+                      <img src={image} alt="معاينة صورة التصنيف" className="size-full object-contain p-1" />
+                      <button
+                        type="button"
+                        aria-label="إزالة الصورة"
+                        onClick={() => setImage(null)}
+                        className="absolute top-1 left-1 rounded-full bg-slate-900/75 p-0.5 text-white hover:bg-slate-900"
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </>
+                  ) : (
+                    <Layers className="size-6 text-slate-400" />
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => void handleImageChange(e)}
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="h-9 px-3 text-xs"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <ImagePlus className="size-4" />
+                    {image ? 'تغيير الصورة' : 'رفع صورة التصنيف'}
+                  </Button>
+                  <span className="text-[11px] text-slate-500">يتم ضغط الصورة تلقائياً (PNG / JPG / WEBP)</span>
+                </div>
+              </div>
+            )}
+          </Field>
+        )}
+
+        {isCategory && (
+          <Field label="الأيقونة" hint="تُستخدم عند عدم وجود صورة.">
             {(id) => (
               <SelectInput
                 id={id}

@@ -18,6 +18,7 @@ class SubscriptionCategoryController extends CrudController
         return [
             'name' => ['required', 'string', 'max:255'],
             'icon' => ['nullable', Rule::in(['monitor', 'cloud', 'security', 'network', 'wifi', 'layers'])],
+            'image' => ['nullable', 'string', 'max:1000000', 'starts_with:data:image/'],
         ];
     }
 

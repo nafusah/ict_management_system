@@ -213,6 +213,8 @@ export interface SubscriptionCategoryItem {
   id: string
   name: string
   icon: SubscriptionCategoryIcon
+  /** صورة التصنيف كـ data URL مضغوط؛ تحل محل الأيقونة في بطاقة التصنيف عند وجودها. */
+  image?: string | null
 }
 
 export interface ServiceItem {

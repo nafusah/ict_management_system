@@ -57,12 +57,12 @@ export default function SubscriptionsSummaryPage() {
   const [openCategory, setOpenCategory] = useState<SubscriptionCategory | null>(null)
 
   const categoryMap = useMemo(() => {
-    const map: Record<string, { name: string; icon: SubscriptionCategoryIcon }> = {}
+    const map: Record<string, { name: string; icon: SubscriptionCategoryIcon; image?: string | null }> = {}
     for (const k of Object.keys(SUBSCRIPTION_CATEGORIES)) {
       map[k] = { name: SUBSCRIPTION_CATEGORIES[k].label, icon: (k === 'software' ? 'monitor' : k === 'other' ? 'layers' : k) as SubscriptionCategoryIcon }
     }
     for (const c of categories) {
-      map[c.id] = { name: c.name, icon: c.icon ?? 'layers' }
+      map[c.id] = { name: c.name, icon: c.icon ?? 'layers', image: c.image ?? null }
     }
     return map
   }, [categories])
@@ -98,13 +98,14 @@ export default function SubscriptionsSummaryPage() {
   }, [filtered, categories])
 
   const categoryList = useMemo(() => {
-    const list = categories.map((c) => ({ id: c.id, name: c.name, icon: c.icon ?? 'layers' }))
+    const list = categories.map((c) => ({ id: c.id, name: c.name, icon: c.icon ?? 'layers', image: c.image ?? null }))
     for (const key of Object.keys(grouped)) {
       if (!list.some((c) => c.id === key)) {
         list.push({
           id: key,
           name: categoryMap[key]?.name ?? key,
           icon: categoryMap[key]?.icon ?? 'layers',
+          image: categoryMap[key]?.image ?? null,
         })
       }
     }
@@ -175,9 +176,15 @@ export default function SubscriptionsSummaryPage() {
                 className="w-full cursor-pointer p-4 text-start transition-colors hover:bg-slate-50/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-                    <Icon className="size-5" />
-                  </span>
+                  {catItem.image ? (
+                    <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white">
+                      <img src={catItem.image} alt="" className="size-full object-contain p-1" />
+                    </span>
+                  ) : (
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                      <Icon className="size-5" />
+                    </span>
+                  )}
                   <ChevronDown
                     className={cx(
                       'size-4 shrink-0 text-slate-400 transition-transform duration-200',
