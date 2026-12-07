@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Droplets, KeyRound, Lock, MonitorSmartphone, Printer, Target } from 'lucide-react'
+import { Droplets, KeyRound, MonitorSmartphone, Printer, Target } from 'lucide-react'
 import { Button, Field, PageHeader, SelectInput, TextInput, Toast } from '../../shared/components/ui'
 import { request } from '../../shared/data/api'
 import { useAuth, usePermission } from '../../shared/data/auth'
@@ -163,12 +163,6 @@ export default function ReportsPage() {
       <PageHeader
         title="التقارير"
         description="تقارير قابلة للطباعة لكل قسم من أقسام المنظومة، بترويسة الشركة ومساحة للاعتماد. يظهر لك فقط التقرير الذي تملك صلاحيته، وكل عملية طباعة تُسجَّل في سجل التدقيق."
-        action={
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
-            <Lock className="size-3.5" />
-            صلاحية حصرية
-          </span>
-        }
       />
 
       <div className="grid gap-4 xl:grid-cols-2">

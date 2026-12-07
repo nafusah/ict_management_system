@@ -5,9 +5,9 @@ import { Button, ConfirmDelete, Field, FilterChip, IconButton, Modal, PageHeader
 import { cx } from '../../shared/lib/cx'
 import { SettingsTabs } from './components/SettingsTabs'
 import { useAuthStore } from '../auth/authStore'
-import { recordAudit, useCurrentPermissions } from '../../shared/data/auth'
+import { recordAudit } from '../../shared/data/auth'
 import { usersStore, useUsers, useDataLoading } from '../../shared/data/store'
-import { EXCLUSIVE_PERMISSIONS, PERMISSIONS } from '../../shared/data/types'
+import { PERMISSIONS } from '../../shared/data/types'
 import type { AppUser, Permission } from '../../shared/data/types'
 
 const IT_DEPARTMENT = 'إدارة الاتصالات وتقنية المعلومات'
@@ -19,7 +19,7 @@ const PERMISSION_GROUPS = Array.from(new Set(ALL_PERMISSIONS.map((p) => PERMISSI
 }))
 
 const PERMISSION_PRESETS: { label: string; permissions: Permission[] }[] = [
-  { label: 'مدير نظام (الكل)', permissions: ALL_PERMISSIONS.filter((p) => !EXCLUSIVE_PERMISSIONS.includes(p)) },
+  { label: 'مدير نظام (الكل)', permissions: ALL_PERMISSIONS },
   {
     label: 'فني دعم',
     permissions: [
@@ -202,11 +202,8 @@ export default function Users() {
                     </td>
                     <td className="px-4 py-3 text-slate-700">{u.department}</td>
                     <td className="px-4 py-3">
-                      {ALL_PERMISSIONS.every((p) => EXCLUSIVE_PERMISSIONS.includes(p) || u.permissions.includes(p)) ? (
-                        <Pill tone="amber">
-                          كامل الصلاحيات
-                          {u.permissions.some((p) => EXCLUSIVE_PERMISSIONS.includes(p)) ? ' + التقارير' : ''}
-                        </Pill>
+                      {ALL_PERMISSIONS.every((p) => u.permissions.includes(p)) ? (
+                        <Pill tone="amber">كامل الصلاحيات</Pill>
                       ) : u.permissions.length === 0 ? (
                         <span className="text-xs text-slate-400">بدون صلاحيات</span>
                       ) : (
@@ -347,12 +344,7 @@ function UserFormModal({
     if (open) resetFor(user)
   }
 
-  const myPermissions = useCurrentPermissions()
-  // الصلاحية الحصرية لا يغيّرها إلا من يملكها
-  const canChange = (perm: Permission) => !EXCLUSIVE_PERMISSIONS.includes(perm) || myPermissions.includes(perm)
-
   const togglePermission = (perm: Permission) => {
-    if (!canChange(perm)) return
     setPermissions((prev) => (prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm]))
     setErrors((e) => ({ ...e, permissions: undefined }))
   }
@@ -504,11 +496,7 @@ function UserFormModal({
                   key={preset.label}
                   type="button"
                   onClick={() => {
-                    // القوالب لا تمس الصلاحيات الحصرية: تبقى كما هي
-                    setPermissions((prev) => [
-                      ...preset.permissions.filter((p) => !EXCLUSIVE_PERMISSIONS.includes(p)),
-                      ...prev.filter((p) => EXCLUSIVE_PERMISSIONS.includes(p)),
-                    ])
+                    setPermissions([...preset.permissions])
                     setErrors((err) => ({ ...err, permissions: undefined }))
                   }}
                   className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-100"
@@ -526,14 +514,12 @@ function UserFormModal({
                 <div className="grid gap-2 sm:grid-cols-2">
                   {items.map((perm) => {
                     const checked = permissions.includes(perm)
-                    const locked = !canChange(perm)
                     return (
                       <label
                         key={perm}
-                        title={locked ? 'صلاحية حصرية: لا يمنحها أو يسحبها إلا من يملكها' : undefined}
                         className={cx(
                           'relative flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors',
-                          locked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+                          'cursor-pointer',
                           checked
                             ? 'border-slate-900 bg-white font-semibold text-slate-900'
                             : 'border-slate-200 bg-white/60 text-slate-600 hover:border-slate-300',
@@ -542,7 +528,6 @@ function UserFormModal({
                         <input
                           type="checkbox"
                           checked={checked}
-                          disabled={locked}
                           onChange={() => togglePermission(perm)}
                           className="sr-only"
                         />
@@ -556,7 +541,6 @@ function UserFormModal({
                         </span>
                         <span className="leading-snug">
                           {PERMISSIONS[perm].label}
-                          {locked && <span className="block text-[11px] font-normal text-slate-500">يمنحها مالك الصلاحية فقط</span>}
                         </span>
                       </label>
                     )
