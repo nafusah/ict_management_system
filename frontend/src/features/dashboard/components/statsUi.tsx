@@ -138,7 +138,7 @@ export function MetricCard({
           <p className="mt-2 text-sm font-bold text-slate-700">{label}</p>
           {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
         </div>
-        <span className="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">{icon}</span>
+        <span className="flex shrink-0 items-center justify-center text-cobalt">{icon}</span>
       </div>
       {footer && <div className="mt-auto pt-4">{footer}</div>}
     </div>

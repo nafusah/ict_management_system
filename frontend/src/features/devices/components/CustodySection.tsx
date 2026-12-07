@@ -59,7 +59,7 @@ export function CustodySection({
     <section className="surface-card p-5" aria-labelledby="custody-title">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+          <span className="flex shrink-0 items-center justify-center text-cobalt">
             <History className="size-5" />
           </span>
           <div>

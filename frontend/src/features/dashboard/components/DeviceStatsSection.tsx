@@ -242,7 +242,7 @@ export default function DeviceStatsSection() {
         title="الأجهزة مقابل عدد الموظفين"
         subtitle="مرتبة حسب عدد الأجهزة"
         action={
-          <span className="flex size-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
+          <span className="flex shrink-0 items-center justify-center text-cobalt">
             <Users className="size-5" />
           </span>
         }

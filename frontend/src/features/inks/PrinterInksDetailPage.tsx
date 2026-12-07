@@ -11,8 +11,8 @@ export default function PrinterInksDetailPage() {
   if (!id || !exists) {
     return (
       <div className="mx-auto my-12 max-w-md surface-card p-8 text-center">
-        <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
-          <Printer className="size-6" />
+        <div className="mb-3 flex justify-center text-slate-400">
+          <Printer className="size-9" strokeWidth={1.75} />
         </div>
         <h1 className="text-base font-bold text-slate-900">الطابعة غير موجودة</h1>
         <p className="mt-1.5 text-xs text-slate-500">

@@ -55,8 +55,8 @@ export default function DeviceDetailsPage() {
   if (!device) {
     return (
       <div className="mx-auto my-12 max-w-md surface-card p-8 text-center">
-        <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
-          <Laptop className="size-6" />
+        <div className="mb-3 flex justify-center text-slate-400">
+          <Laptop className="size-9" strokeWidth={1.75} />
         </div>
         <h1 className="text-lg font-bold text-slate-900">لم يتم العثور على الجهاز</h1>
         <p className="mt-1.5 text-sm text-slate-500">
@@ -110,7 +110,7 @@ export default function DeviceDetailsPage() {
           <section className="surface-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                <span className="flex shrink-0 items-center justify-center text-cobalt">
                   <KindIcon className="size-6" />
                 </span>
                 <div>
@@ -205,7 +205,7 @@ export default function DeviceDetailsPage() {
                       className="group flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/70"
                     >
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors group-hover:bg-slate-900 group-hover:text-signal">
+                        <span className="mt-0.5 flex shrink-0 items-center justify-center text-slate-500 transition-colors group-hover:text-cobalt">
                           <OtherIcon className="size-4" />
                         </span>
                         <div className="min-w-0">

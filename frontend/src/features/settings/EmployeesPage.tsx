@@ -86,8 +86,8 @@ export default function Employees() {
       <section className="mb-6 surface-card p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-              <Building2 className="size-4" />
+            <span className="flex shrink-0 items-center justify-center text-cobalt">
+              <Building2 className="size-5" />
             </span>
             <div>
               <h2 className="text-sm font-bold text-slate-900">الإدارات ({departments.length})</h2>

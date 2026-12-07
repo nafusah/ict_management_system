@@ -855,12 +855,12 @@ export function SubscriptionThumb({ image, className }: { image?: string | null;
   return (
     <span
       className={cx(
-        'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-slate-700',
+        'flex shrink-0 items-center justify-center overflow-hidden text-cobalt',
         className,
       )}
     >
       {image ? (
-        <img src={image} alt="" className="size-full bg-white object-contain p-0.5" />
+        <img src={image} alt="" className="size-full object-contain" />
       ) : (
         <KeyRound className="size-1/2" />
       )}

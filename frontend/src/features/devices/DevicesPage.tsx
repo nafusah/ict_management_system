@@ -286,7 +286,7 @@ export default function Devices() {
                               <span
                                 key={k}
                                 title={kindMap[k]?.label ?? k}
-                                className="flex size-6 items-center justify-center rounded-md bg-slate-100 text-slate-600"
+                                className="flex shrink-0 items-center justify-center text-cobalt"
                               >
                                 <KIcon className="size-3.5" />
                               </span>
@@ -308,7 +308,7 @@ export default function Devices() {
                                 onClick={() => navigate(`/devices/${d.id}`)}
                                 className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-start focus-visible:outline-2 focus-visible:outline-slate-900"
                               >
-                                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-600 ring-1 ring-slate-200">
+                                <span className="flex shrink-0 items-center justify-center text-cobalt">
                                   <Icon className="size-4" />
                                 </span>
                                 <span className="min-w-0">
@@ -396,7 +396,7 @@ export default function Devices() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                        <span className="flex shrink-0 items-center justify-center text-cobalt">
                           <Icon className="size-5" />
                         </span>
                         <div>

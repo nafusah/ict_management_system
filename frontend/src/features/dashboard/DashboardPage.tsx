@@ -99,8 +99,8 @@ export default function Dashboard() {
   if (heroCount === 0) {
     return (
       <div className="mx-auto my-12 max-w-md surface-card p-8 text-center shadow-xs">
-        <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
-          <ShieldAlert className="size-6" />
+        <div className="mb-3 flex justify-center text-slate-400">
+          <ShieldAlert className="size-9" strokeWidth={1.75} />
         </div>
         <h1 className="text-lg font-bold text-slate-900">لوحة التحكم</h1>
         <p className="mt-2 text-sm text-slate-500">

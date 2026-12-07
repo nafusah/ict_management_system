@@ -56,8 +56,8 @@ function RequirePermission({
   if (!allowed) {
     return (
       <div className="mx-auto my-12 max-w-md surface-card p-8 text-center shadow-xs">
-        <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-          <ShieldAlert className="size-6" />
+        <div className="mb-3 flex justify-center text-amber-600">
+          <ShieldAlert className="size-9" strokeWidth={1.75} />
         </div>
         <h1 className="text-lg font-bold text-slate-900">غير مصرح بالوصول</h1>
         <p className="mt-2 text-sm text-slate-500">

@@ -177,11 +177,9 @@ export default function SubscriptionsSummaryPage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   {catItem.image ? (
-                    <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white">
-                      <img src={catItem.image} alt="" className="size-full object-contain p-1" />
-                    </span>
+                    <img src={catItem.image} alt="" className="size-12 shrink-0 object-contain" />
                   ) : (
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                    <span className="flex shrink-0 items-center justify-center text-cobalt">
                       <Icon className="size-5" />
                     </span>
                   )}

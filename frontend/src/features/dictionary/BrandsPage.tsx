@@ -117,7 +117,7 @@ function BrandCard({
     <section className="overflow-hidden surface-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">{icon}</span>
+          <span className="flex shrink-0 items-center justify-center text-cobalt">{icon}</span>
           <div>
             <h2 className="text-base font-bold text-slate-900">{title}</h2>
             <p className="text-xs text-slate-500">{subtitle}</p>

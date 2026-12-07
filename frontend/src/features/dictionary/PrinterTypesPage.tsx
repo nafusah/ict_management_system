@@ -76,10 +76,10 @@ export default function PrinterTypes() {
                             <img
                               src={pt.image}
                               alt={pt.name}
-                              className="size-10 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-0.5"
+                              className="size-10 shrink-0 object-contain"
                             />
                           ) : (
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                            <span className="flex shrink-0 items-center justify-center text-cobalt">
                               <Printer className="size-5" />
                             </span>
                           )}

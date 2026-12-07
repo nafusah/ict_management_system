@@ -101,10 +101,10 @@ export default function Inks({ lockedPrinterTypeId }: { lockedPrinterTypeId?: st
               <img
                 src={lockedPrinter.image}
                 alt={lockedPrinter.name}
-                className="size-16 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1"
+                className="size-16 shrink-0 object-contain"
               />
             ) : (
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+              <span className="flex shrink-0 items-center justify-center text-cobalt">
                 <Printer className="size-7" />
               </span>
             )}

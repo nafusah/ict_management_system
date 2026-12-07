@@ -204,7 +204,7 @@ export default function ProjectsPage() {
                   <tr key={p.id} onClick={() => setViewingId(p.id)} className="cursor-pointer transition-colors hover:bg-slate-50/70">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                        <span className="flex shrink-0 items-center justify-center text-cobalt">
                           <FolderKanban className="size-5" />
                         </span>
                         <div className="min-w-0">

@@ -89,7 +89,7 @@ export default function Settings() {
         <form onSubmit={handleSave} className="space-y-6 lg:col-span-2">
           <section className="surface-card p-6">
             <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <span className="flex shrink-0 items-center justify-center text-cobalt">
                 <Building2 className="size-5" />
               </span>
               <div>
@@ -137,7 +137,7 @@ export default function Settings() {
 
           <section className="surface-card p-6">
             <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <span className="flex shrink-0 items-center justify-center text-cobalt">
                 <ShieldCheck className="size-5" />
               </span>
               <div>
@@ -177,7 +177,7 @@ export default function Settings() {
         <div className="space-y-6">
           <section className="surface-card p-6">
             <div className="mb-4 flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <span className="flex shrink-0 items-center justify-center text-cobalt">
                 <Database className="size-5" />
               </span>
               <div>
