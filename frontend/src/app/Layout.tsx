@@ -409,12 +409,16 @@ export default function Layout() {
   const [showLoginLoader, setShowLoginLoader] = useState(() => justLoggedIn || hydrating)
   const [minTimePassed, setMinTimePassed] = useState(false)
   const [loaderFading, setLoaderFading] = useState(false)
+  const [loaderMinMs] = useState(() => (justLoggedIn ? 2100 : 750))
+  // رابط فريد لكل ظهور حتى تُعاد حركة الشعار من البداية في كل تسجيل دخول
+  const [logoSrc] = useState(() => `/images/ims_logo_animated.svg?login=${Date.now()}`)
 
   useEffect(() => {
     if (!showLoginLoader) return
-    const timer = window.setTimeout(() => setMinTimePassed(true), 750)
+    // بعد تسجيل الدخول ننتظر حتى تكتمل حركة الشعار (علامة الصح تُرسم عند ~1.8ث)
+    const timer = window.setTimeout(() => setMinTimePassed(true), loaderMinMs)
     return () => window.clearTimeout(timer)
-  }, [showLoginLoader])
+  }, [showLoginLoader, loaderMinMs])
 
   useEffect(() => {
     if (!showLoginLoader || !minTimePassed || hydrating) return
@@ -588,18 +592,8 @@ export default function Layout() {
             loaderFading ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
-          <div className="relative flex size-24 items-center justify-center">
-            <div className="absolute inset-0 animate-spin rounded-full border-[3px] border-slate-100 border-t-signal" />
-            <img
-              src="/images/ims_logo.svg"
-              alt="شعار النظام"
-              className="size-12 object-contain"
-            />
-          </div>
+          <img src={logoSrc} alt="شعار النظام" className="size-28 object-contain select-none" />
           <p className="mt-4 text-sm font-bold text-slate-900">جاري تجهيز لوحة التحكم...</p>
-          <div className="mt-3 h-1 w-40 overflow-hidden rounded-full bg-slate-100">
-            <div className="loading-bar-anim h-full w-1/2 rounded-full bg-signal" />
-          </div>
         </div>
       ) : (
         <div
