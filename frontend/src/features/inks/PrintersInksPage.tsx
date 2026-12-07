@@ -115,8 +115,8 @@ export default function PrintersInksPage() {
               <div
                 key={pt.id}
                 className={cx(
-                  'z-[1] overflow-hidden rounded-lg bg-[#011522] text-white transition-shadow',
-                  isOpen ? 'shadow-lg ring-1 ring-white/15' : 'hover:shadow-lg',
+                  'z-[1] overflow-hidden rounded-lg bg-white text-slate-900 shadow-xs transition-shadow',
+                  isOpen ? 'shadow-md ring-1 ring-slate-900/10' : 'hover:shadow-md',
                 )}
               >
                 {/* شريط الدوائر الثلاث أعلى البطاقة، بنفس ترتيب النافذة الأصلي (من اليسار) */}
@@ -130,7 +130,7 @@ export default function PrintersInksPage() {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenPrinterId((cur) => (cur === pt.id ? null : pt.id))}
-                  className="w-full cursor-pointer px-4 pt-1 pb-4 text-start transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+                  className="w-full cursor-pointer px-4 pt-1 pb-4 text-start transition-colors hover:bg-slate-50/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-900"
                 >
                   {pt.image ? (
                     <img
@@ -147,19 +147,19 @@ export default function PrintersInksPage() {
                   )}
                   <div className="mt-4 flex items-baseline justify-between gap-2">
                     <div className="flex min-w-0 items-baseline gap-2">
-                      <span className="text-3xl font-extrabold text-white tabular-nums">{total}</span>
-                      <span className="line-clamp-2 text-sm font-semibold text-slate-300">
+                      <span className="text-3xl font-extrabold text-slate-900 tabular-nums">{total}</span>
+                      <span className="line-clamp-2 text-sm font-semibold text-slate-700">
                         <bdi>{pt.name}</bdi>
                       </span>
                     </div>
                     <ChevronDown
                       className={cx(
                         'size-4 shrink-0 text-slate-400 transition-transform duration-200',
-                        isOpen && 'rotate-180 text-white',
+                        isOpen && 'rotate-180 text-slate-900',
                       )}
                     />
                   </div>
-                  <div className="mt-2 text-xs text-slate-400">
+                  <div className="mt-2 text-xs text-slate-500">
                     {items.length === 0 ? (
                       'لا توجد أحبار مربوطة'
                     ) : low === 0 ? (
@@ -173,13 +173,13 @@ export default function PrintersInksPage() {
                 </button>
 
                 {isOpen && (
-                  <div className="page-transition border-t border-white/10 bg-white/[0.04] p-3">
+                  <div className="page-transition border-t border-slate-200 bg-slate-50/70 p-3">
                     {items.length === 0 ? (
-                      <p className="py-2 text-center text-xs text-slate-400">
+                      <p className="py-2 text-center text-xs text-slate-500">
                         لا توجد أحبار مربوطة بهذه الطابعة.
                       </p>
                     ) : (
-                      <ul className="divide-y divide-white/10">
+                      <ul className="divide-y divide-slate-200/80">
                         {items.map((ink) => {
                           const color = colorMap[ink.color]
                           const lowInk = isLowStock(ink)
@@ -192,10 +192,10 @@ export default function PrintersInksPage() {
                                   style={{ background: color?.primary ?? '#64748b' }}
                                 />
                                 <div className="min-w-0">
-                                  <div className="truncate text-xs font-bold text-white">
+                                  <div className="truncate text-xs font-bold text-slate-900">
                                     <bdi>{ink.model}</bdi>
                                   </div>
-                                  <div className="text-[11px] text-slate-400">
+                                  <div className="text-[11px] text-slate-500">
                                     {color ? `${color.name} (${color.code})` : ink.color}
                                   </div>
                                 </div>
@@ -212,7 +212,7 @@ export default function PrintersInksPage() {
                     {canViewInks && (
                       <Link
                         to={`/inks/printers/${pt.id}`}
-                        className="mt-3 block rounded-md bg-white/10 px-3 py-1.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+                        className="mt-3 block rounded-md bg-slate-900 px-3 py-1.5 text-center text-xs font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                       >
                         إدارة أحبار الطابعة ←
                       </Link>
