@@ -1,78 +1,45 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { ShieldAlert } from 'lucide-react'
-import { Illustration } from '../../shared/components/Illustrations'
+import { useMemo } from 'react'
+import {
+  Building2,
+  CalendarClock,
+  CalendarX,
+  ClipboardCheck,
+  ClockAlert,
+  Mountain,
+  PackageMinus,
+  Printer,
+  ShieldAlert,
+  ShieldCheck,
+  User,
+  Users,
+} from 'lucide-react'
 import { Illustrations } from '../../shared/components/illustrationSvgs'
 import { cx } from '../../shared/lib/cx'
-import { Skeleton } from '../../shared/components/Skeleton'
 import { usePermission } from '../../shared/data/auth'
-import { useDataLoading, useDevices, useInks, usePrinterTypes, useSubscriptions } from '../../shared/data/store'
-import { getSubscriptionStatus, isLowStock } from '../../shared/data/types'
+import {
+  useDataLoading,
+  useDevices,
+  useInkDispenses,
+  useInks,
+  useInkVouchers,
+  usePrinterTypes,
+  useSubscriptions,
+} from '../../shared/data/store'
+import { getSubscriptionStatus, isLowStock, type Device } from '../../shared/data/types'
+import { StatusHeroCard, type HeroTone } from './components/StatusHeroCard'
 import DeviceStatsSection from './components/DeviceStatsSection'
 import InkStatsSection from './components/InkStatsSection'
 import SubscriptionStatsSection from './components/SubscriptionStatsSection'
-
-const cardBase =
-  'group block surface-card transition-[transform,box-shadow] duration-200 ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900'
-const cardLink = `${cardBase} hover:-translate-y-0.5 hover:shadow-md`
-
-function WarningNote({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex whitespace-nowrap rounded-full bg-amber-500 px-2.5 py-0.5 text-xs font-bold text-slate-950">
-      {children}
-    </span>
-  )
-}
 
 /** العدد مع المعدود بصيغته العربية الصحيحة: صنف واحد، صنفان، 3 أصناف، 11 صنفًا. */
 const countItems = (n: number) =>
   n === 1 ? 'صنف واحد' : n === 2 ? 'صنفان' : n <= 10 ? `${n} أصناف` : `${n} صنفًا`
 
-function HeroCard({
-  to,
-  svg,
-  svgLabel,
-  value,
-  label,
-  note,
-  loading = false,
-}: {
-  to?: string
-  svg: string
-  svgLabel: string
-  value: number
-  label: string
-  note: ReactNode
-  loading?: boolean
-}) {
-  const content = (
-    <div className="flex flex-col-reverse items-stretch gap-4 @md:flex-row @md:items-center">
-      <div className="min-w-0 flex-1">
-        {loading ? (
-          <Skeleton className="h-[3.75rem] w-28" />
-        ) : (
-          <div className="text-6xl leading-none font-extrabold tabular-nums">{value}</div>
-        )}
-        <div className="mt-2 text-base font-bold">{label}</div>
-        <div className="mt-3 text-sm text-slate-500">
-          {loading ? <Skeleton className="mt-1 h-4 w-40" /> : note}
-        </div>
-      </div>
-      <Illustration svg={svg} label={svgLabel} className="h-40 @md:h-44 @md:w-1/2" />
-    </div>
-  )
+const countDevices = (n: number) =>
+  n === 1 ? 'جهاز واحد' : n === 2 ? 'جهازان' : n <= 10 ? `${n} أجهزة` : `${n} جهازًا`
 
-  if (!to) {
-    return <div className={`${cardBase} @container p-6`}>{content}</div>
-  }
-
-  return (
-    <Link to={to} className={`${cardLink} @container p-6`}>
-      {content}
-    </Link>
-  )
-}
+const isIncompleteDevice = (d: Device) =>
+  !d.serialNumber?.trim() || !d.location || !d.floor?.trim() || !d.officeNumber?.trim()
 
 export default function Dashboard() {
   const canDashboardDevices = usePermission('dashboard.devices')
@@ -88,13 +55,43 @@ export default function Dashboard() {
 
   const heroCount = Number(canDashboardDevices) + Number(canDashboardInks) + Number(canDashboardSubs)
 
-  const totalCartridges = inks.reduce((s, i) => s + i.quantity, 0)
-  const lowItems = inks.filter(isLowStock).length
-  const personal = devices.filter((d) => d.classification === 'personal').length
-  const dueSubscriptions = subscriptions.filter((s) => {
-    const st = getSubscriptionStatus(s)
-    return st === 'expiring' || st === 'expired'
-  }).length
+  const inkVouchers = useInkVouchers()
+  const inkDispenses = useInkDispenses()
+
+  const deviceStats = useMemo(() => {
+    const personal = devices.filter((d) => d.classification === 'personal').length
+    const incomplete = devices.filter(isIncompleteDevice).length
+    return {
+      personal,
+      shared: devices.length - personal,
+      town: devices.filter((d) => (d.location ?? 'town') === 'town').length,
+      field: devices.filter((d) => d.location === 'field').length,
+      incomplete,
+    }
+  }, [devices])
+
+  const inkStats = useMemo(() => {
+    const monthKey = new Date().toISOString().slice(0, 7)
+    return {
+      total: inks.reduce((s, i) => s + i.quantity, 0),
+      low: inks.filter(isLowStock).length,
+      pending: inkVouchers.filter((v) => v.status === 'pending').length,
+      dispensedThisMonth: inkDispenses
+        .filter((d) => d.date?.slice(0, 7) === monthKey)
+        .reduce((s, d) => s + d.quantity, 0),
+    }
+  }, [inks, inkVouchers, inkDispenses])
+
+  const subStats = useMemo(() => {
+    const counts = { active: 0, expiring: 0, expired: 0, cancelled: 0 }
+    for (const s of subscriptions) counts[getSubscriptionStatus(s)] += 1
+    return counts
+  }, [subscriptions])
+
+  const deviceTone: HeroTone = deviceStats.incomplete > 0 ? 'amber' : 'green'
+  const inkTone: HeroTone =
+    inks.length > 0 && inkStats.total === 0 ? 'red' : inkStats.low > 0 ? 'amber' : 'green'
+  const subTone: HeroTone = subStats.expired > 0 ? 'red' : subStats.expiring > 0 ? 'amber' : 'green'
 
   if (heroCount === 0) {
     return (
@@ -121,54 +118,72 @@ export default function Dashboard() {
         )}
       >
         {canDashboardDevices && (
-          <HeroCard
+          <StatusHeroCard
             to={canViewDevices ? '/devices' : undefined}
             svg={Illustrations.devicesHero}
             svgLabel="رسمة مكتب عليه شاشة وكيس وهاتف مكتبي"
             value={devices.length}
             loading={dataLoading && devices.length === 0}
             label="جهاز مسجل"
-            note={`${personal} شخصي و${devices.length - personal} جماعي`}
+            metrics={[
+              { label: 'شخصي', value: deviceStats.personal, icon: User },
+              { label: 'جماعي', value: deviceStats.shared, icon: Users },
+              { label: 'داخل المدينة', value: deviceStats.town, icon: Building2 },
+              { label: 'في الحقل', value: deviceStats.field, icon: Mountain },
+            ]}
+            tone={deviceTone}
+            status={
+              deviceStats.incomplete > 0
+                ? `${countDevices(deviceStats.incomplete)} ببيانات ناقصة`
+                : 'بيانات الأجهزة مكتملة'
+            }
           />
         )}
         {canDashboardInks && (
-          <HeroCard
+          <StatusHeroCard
             to="/inks/printers"
             svg={Illustrations.inkHero()}
             svgLabel="رسمة خرطوشة حبر بالألوان الأربعة"
-            value={totalCartridges}
+            value={inkStats.total}
             loading={dataLoading && inks.length === 0}
             label="خرطوشة حبر في المخزون"
-            note={
-              <div className="flex flex-wrap items-center gap-2">
-                {lowItems === 0 ? (
-                  <span>كل الأصناف فوق حد الطلب</span>
-                ) : (
-                  <WarningNote>
-                    {countItems(lowItems)} تحت حد الطلب
-                  </WarningNote>
-                )}
-                <span className="text-xs font-semibold text-slate-600">
-                  • {printerTypes.length} طابعة مسجلة
-                </span>
-              </div>
+            metrics={[
+              { label: 'تحت حد الطلب', value: inkStats.low, icon: PackageMinus },
+              { label: 'أذونات قيد الانتظار', value: inkStats.pending, icon: ClockAlert },
+              { label: 'صُرف هذا الشهر', value: inkStats.dispensedThisMonth, icon: ClipboardCheck },
+              { label: 'طابعات مسجلة', value: printerTypes.length, icon: Printer },
+            ]}
+            tone={inkTone}
+            status={
+              inkTone === 'red'
+                ? 'المخزون نافد'
+                : inkStats.low > 0
+                  ? `${countItems(inkStats.low)} تحت حد الطلب`
+                  : 'المخزون سليم'
             }
           />
         )}
         {canDashboardSubs && (
-          <HeroCard
+          <StatusHeroCard
             to="/subscriptions/summary"
             svg={Illustrations.subscriptionsHero}
             svgLabel="رسمة الاشتراكات والتراخيص"
             value={subscriptions.length}
             loading={dataLoading && subscriptions.length === 0}
             label="اشتراك وترخيص"
-            note={
-              dueSubscriptions === 0 ? (
-                'جميع الاشتراكات سارية'
-              ) : (
-                <WarningNote>{dueSubscriptions} بحاجة للمتابعة أو التجديد</WarningNote>
-              )
+            metrics={[
+              { label: 'سارية', value: subStats.active, icon: ShieldCheck },
+              { label: 'تنتهي قريبًا', value: subStats.expiring, icon: CalendarClock },
+              { label: 'منتهية', value: subStats.expired, icon: CalendarX },
+              { label: 'ملغاة', value: subStats.cancelled, icon: ShieldAlert },
+            ]}
+            tone={subTone}
+            status={
+              subStats.expired > 0
+                ? `${subStats.expired} منتهية وبحاجة للتجديد`
+                : subStats.expiring > 0
+                  ? `${subStats.expiring} تنتهي قريبًا`
+                  : 'جميع الاشتراكات سارية'
             }
           />
         )}
