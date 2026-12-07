@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* خط Monadi للنصوص العربية فقط؛ الحروف اللاتينية والأرقام تبقى بخط Tajawal
+/* خط Monadi للعناوين فقط (h1–h6)، وللنصوص العربية فيها فقط؛ الحروف اللاتينية والأرقام تبقى بخط Tajawal
    لأن Monadi لا يحتوي إلا على الحروف العربية، حتى لا تختلط الخطوط في الأرقام التسلسلية والموديلات. */
 @font-face {
   font-family: "Monadi";
@@ -13,7 +13,8 @@
 
 /* هوية Kinetic Amber: الألوان الرمادية تطابق slate في Tailwind تمامًا */
 @theme {
-  --font-sans: "Monadi", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-sans: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-display: "Monadi", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
   --font-weight-semibold: 500;
   --font-weight-bold: 600;
@@ -30,6 +31,18 @@ html {
   background: var(--color-panel);
   color: var(--color-slate-700);
   scrollbar-gutter: stable;
+}
+
+/* داخل طبقة base حتى تستطيع أصناف Tailwind (مثل font-mono) تجاوزه عند الحاجة */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+  }
 }
 
 body {
