@@ -82,7 +82,7 @@ export default function LoginPage() {
           <div className="relative z-10">
             <header className="mb-6 flex flex-col items-center text-center">
               <img
-                src="/images/ims_logo.svg"
+                src="/images/ims_logo_animated.svg"
                 alt="شعار النظام"
                 className="mb-3 h-16 w-16 object-contain"
               />

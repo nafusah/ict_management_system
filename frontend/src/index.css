@@ -329,65 +329,6 @@ dialog::backdrop {
   }
 }
 
-@keyframes splash-ring-draw {
-  0% {
-    stroke-dashoffset: 452;
-    opacity: 0.2;
-    transform: rotate(-90deg) scale(0.92);
-  }
-
-  55% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0.35;
-    transform: rotate(25deg) scale(1.04);
-  }
-}
-
-@keyframes splash-logo-reveal {
-  0% {
-    opacity: 0;
-    transform: scale(0.76);
-    clip-path: circle(0% at 50% 50%);
-  }
-
-  65% {
-    opacity: 1;
-    transform: scale(1.04);
-    clip-path: circle(75% at 50% 50%);
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    clip-path: circle(80% at 50% 50%);
-  }
-}
-
-@keyframes splash-sheen {
-
-  0%,
-  35% {
-    transform: translateX(-140%) skewX(-20deg);
-    opacity: 0;
-  }
-
-  55% {
-    opacity: 0.85;
-  }
-
-  85%,
-  100% {
-    transform: translateX(180%) skewX(-20deg);
-    opacity: 0;
-  }
-}
-
 @keyframes splash-text-up {
 
   0%,
@@ -400,19 +341,6 @@ dialog::backdrop {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.splash-ring-anim {
-  transform-origin: center;
-  animation: splash-ring-draw 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.splash-logo-anim {
-  animation: splash-logo-reveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.splash-sheen-anim {
-  animation: splash-sheen 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .splash-text-anim {

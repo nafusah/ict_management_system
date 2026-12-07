@@ -79,53 +79,12 @@ export default function SplashIntro() {
       className={`fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center bg-white transition-opacity duration-500 ${fading ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
     >
-      <div className="relative flex size-44 items-center justify-center sm:size-48">
-        <svg
-          viewBox="0 0 160 160"
-          aria-hidden="true"
-          className="absolute inset-0 size-full"
-        >
-          <defs>
-            <linearGradient id="splash-gold-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#fab801" />
-              <stop offset="60%" stopColor="#e8bc40" />
-              <stop offset="100%" stopColor="#fcc41a" />
-            </linearGradient>
-          </defs>
-          <circle
-            cx="80"
-            cy="80"
-            r="72"
-            fill="none"
-            stroke="#f1f5f9"
-            strokeWidth="3"
-          />
-          <circle
-            cx="80"
-            cy="80"
-            r="72"
-            fill="none"
-            stroke="url(#splash-gold-ring)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeDasharray="452"
-            strokeDashoffset="452"
-            className="splash-ring-anim"
-          />
-        </svg>
-
-        <div className="splash-logo-anim relative size-28 overflow-hidden rounded-2xl p-2 sm:size-32">
-          <img
-            src="/images/ims_logo.svg"
-            alt="شعار النظام"
-            className="size-full object-contain select-none"
-          />
-          <div
-            aria-hidden="true"
-            className="splash-sheen-anim pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent"
-          />
-        </div>
-      </div>
+      {/* الحركة داخل الشعار نفسه: الشاشة ثم القاعدة ثم قطرة الحبر ثم علامة الصح */}
+      <img
+        src="/images/ims_logo_animated.svg?splash"
+        alt="شعار النظام"
+        className="size-32 object-contain select-none sm:size-36"
+      />
 
       <div className="splash-text-anim mt-4 text-center">
 
