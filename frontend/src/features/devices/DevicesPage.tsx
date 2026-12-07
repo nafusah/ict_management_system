@@ -165,8 +165,8 @@ export default function Devices() {
             className="flex shrink-0 items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5"
           >
             {([
-              { value: 'table', label: 'جدول', Icon: List },
-              { value: 'grid', label: 'بطاقات الموظفين', Icon: LayoutGrid },
+              { value: 'table', label: '', Icon: List },
+              { value: 'grid', label: '', Icon: LayoutGrid },
             ] as const).map(({ value, label, Icon }) => (
               <button
                 key={value}
