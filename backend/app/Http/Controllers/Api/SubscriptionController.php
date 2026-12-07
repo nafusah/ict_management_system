@@ -33,6 +33,7 @@ class SubscriptionController extends CrudController
             'status' => ['sometimes', Rule::in(['active', 'expiring', 'expired', 'cancelled'])],
             'cancelled' => ['sometimes', 'boolean'],
             'notes' => ['nullable', 'string'],
+            'image' => ['nullable', 'string', 'max:1000000', 'starts_with:data:image/'],
         ];
     }
 

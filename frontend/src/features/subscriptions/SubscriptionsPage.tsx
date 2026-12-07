@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ListSkeleton } from '../../shared/components/Skeleton'
-import type { FormEvent } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CalendarClock, KeyRound, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { CalendarClock, ImagePlus, KeyRound, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { Button, ConfirmDelete, Field, FilterChip, IconButton, Modal, PageHeader, Pagination, Pill, SearchInput, SearchableSelect, SelectInput, TextInput, Toast } from '../../shared/components/ui'
 import { cx } from '../../shared/lib/cx'
+import { resizeImageToDataUrl } from '../../shared/lib/image'
 import { recordAudit, usePermission } from '../../shared/data/auth'
 import {
   subscriptionsStore,
@@ -200,9 +201,7 @@ export default function Subscriptions() {
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-                          <KeyRound className="size-5" />
-                        </span>
+                        <SubscriptionThumb image={sub.image} className="size-9" />
                         <div>
                           <div className="font-semibold text-slate-900">
                             <bdi>{sub.serviceName}</bdi>
@@ -395,13 +394,16 @@ function SubscriptionDetailsModal({
       <div className="space-y-5">
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
+            <div className="flex items-center gap-3">
+              <SubscriptionThumb image={subscription.image} className="size-14" />
+              <div>
               <h3 className="text-lg font-extrabold text-slate-900">
                 <bdi>{subscription.serviceName}</bdi>
               </h3>
               <p className="mt-0.5 text-sm text-slate-600">
                 <bdi>{subscription.provider}</bdi> • {categoryName}
               </p>
+              </div>
             </div>
             <Pill tone={STATUS_TONE[status]}>{SUBSCRIPTION_STATUSES[status].label}</Pill>
           </div>
@@ -537,7 +539,30 @@ function SubscriptionFormModal({
   const [endDate, setEndDate] = useState(subscription?.endDate ?? addOneYear(todayStr))
   const [alertDaysBefore, setAlertDaysBefore] = useState(String(subscription?.alertDaysBefore ?? 30))
   const [notes, setNotes] = useState(subscription?.notes ?? '')
+  const [image, setImage] = useState<string | null>(subscription?.image ?? null)
+  const [imageError, setImageError] = useState<string | undefined>()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [submitted, setSubmitted] = useState(false)
+
+  const handleImageChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setImageError('يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP).')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.')
+      return
+    }
+    try {
+      setImage(await resizeImageToDataUrl(file, 256))
+      setImageError(undefined)
+    } catch {
+      setImageError('تعذر تحميل الصورة، جرب صورة أخرى.')
+    }
+  }
 
   const selectedProviderMeta = useMemo(
     () => providers.find((p) => p.name === provider),
@@ -581,6 +606,7 @@ function SubscriptionFormModal({
       alertDaysBefore: Math.floor(parsedAlert),
       cancelled: subscription?.cancelled ?? false,
       notes: notes.trim(),
+      image,
     }
 
     setSaving(true)
@@ -627,6 +653,47 @@ function SubscriptionFormModal({
             {saveError}
           </p>
         )}
+        <div className="sm:col-span-2">
+          <Field label="صورة الاشتراك (اختياري)" error={imageError}>
+            {() => (
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <SubscriptionThumb image={image} className="size-16" />
+                  {image && (
+                    <button
+                      type="button"
+                      aria-label="إزالة الصورة"
+                      onClick={() => setImage(null)}
+                      className="absolute -top-1.5 -left-1.5 rounded-full bg-slate-900/80 p-0.5 text-white hover:bg-slate-900"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => void handleImageChange(e)}
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="h-9 px-3 text-xs"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <ImagePlus className="size-4" />
+                    {image ? 'تغيير الصورة' : 'رفع صورة / شعار الخدمة'}
+                  </Button>
+                  <span className="text-[11px] text-slate-500">يتم ضغط الصورة تلقائياً (PNG / JPG / WEBP)</span>
+                </div>
+              </div>
+            )}
+          </Field>
+        </div>
+
         <Field label="اسم الخدمة / الترخيص" error={show(errors.serviceName)}>
           {(id, d) => (
             <SelectInput
@@ -783,3 +850,20 @@ function SubscriptionFormModal({
   )
 }
 
+/** صورة الاشتراك المصغّرة، أو أيقونة المفتاح الافتراضية عند عدم وجود صورة. */
+export function SubscriptionThumb({ image, className }: { image?: string | null; className?: string }) {
+  return (
+    <span
+      className={cx(
+        'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-slate-700',
+        className,
+      )}
+    >
+      {image ? (
+        <img src={image} alt="" className="size-full bg-white object-contain p-0.5" />
+      ) : (
+        <KeyRound className="size-1/2" />
+      )}
+    </span>
+  )
+}

@@ -240,6 +240,8 @@ export interface Subscription {
   alertDaysBefore: number
   cancelled: boolean
   notes: string
+  /** صورة/شعار الخدمة كـ data URL مضغوط (اختياري). */
+  image?: string | null
 }
 
 export const SUBSCRIPTION_CATEGORIES: Record<string, { label: string }> = {

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronDown, Cloud, Globe, Layers, Monitor, ShieldCheck, Wifi } from 'lucide-react'
 import { Button, PageHeader, Pill, SearchInput } from '../../shared/components/ui'
 import { cx } from '../../shared/lib/cx'
+import { SubscriptionThumb } from './SubscriptionsPage'
 import { usePermission } from '../../shared/data/auth'
 import { useProviders, useSubscriptionCategories, useSubscriptions } from '../../shared/data/store'
 import {
@@ -220,7 +221,8 @@ export default function SubscriptionsSummaryPage() {
                         return (
                           <li key={sub.id} className="py-2.5 first:pt-0 last:pb-0">
                             <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
+                              <SubscriptionThumb image={sub.image} className="size-9" />
+                              <div className="min-w-0 flex-1">
                                 <div className="truncate text-xs font-bold text-slate-900">
                                   <bdi>{sub.provider}</bdi>
                                 </div>

@@ -30,6 +30,7 @@ class Subscription extends Model
         'status',
         'cancelled',
         'notes',
+        'image',
     ];
 
     protected $casts = [
