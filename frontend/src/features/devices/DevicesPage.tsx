@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ListSkeleton } from '../../shared/components/Skeleton'
 import type { FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Eye, Monitor, Pencil, Phone, Plus, Printer, Server, Smartphone, Trash2 } from 'lucide-react'
+import { ChevronDown, Eye, LayoutGrid, List, Monitor, Pencil, Phone, Plus, Printer, Server, Smartphone, Trash2, UserRound, UsersRound } from 'lucide-react'
 import { Button, ConfirmDelete, Field, FilterChip, IconButton, Modal, PageHeader, Pagination, Pill, SearchInput, SearchableSelect, SelectInput, TextInput, Toast } from '../../shared/components/ui'
 import { cx } from '../../shared/lib/cx'
 import { recordAudit, usePermission } from '../../shared/data/auth'
@@ -12,6 +12,27 @@ import { CLASSIFICATIONS, DEVICE_LOCATIONS } from '../../shared/data/types'
 import type { BuiltinDeviceKind, Classification, Device, DeviceKind, DeviceLocation } from '../../shared/data/types'
 
 const PAGE_SIZE = 10
+const GRID_PAGE_SIZE = 12
+const VIEW_STORAGE_KEY = 'devices:view'
+
+type ViewMode = 'table' | 'grid'
+
+function readStoredView(): ViewMode {
+  try {
+    return localStorage.getItem(VIEW_STORAGE_KEY) === 'grid' ? 'grid' : 'table'
+  } catch {
+    return 'table'
+  }
+}
+
+/** مجموعة أجهزة موظف واحد (أو أجهزة الإدارة المشتركة) لعرض الشبكة. */
+interface EmployeeGroup {
+  key: string
+  employee: string
+  department: string
+  shared: boolean
+  devices: Device[]
+}
 
 const KIND_ICONS: Record<BuiltinDeviceKind, typeof Monitor> = {
   monitor: Monitor,
@@ -34,6 +55,19 @@ export default function Devices() {
   const [editing, setEditing] = useState<Device | 'new' | null>(null)
   const [deleting, setDeleting] = useState<Device | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [view, setView] = useState<ViewMode>(readStoredView)
+  const [openGroup, setOpenGroup] = useState<string | null>(null)
+
+  const changeView = (next: ViewMode) => {
+    setView(next)
+    setPage(1)
+    setOpenGroup(null)
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, next)
+    } catch {
+      // التخزين غير متاح: يبقى الاختيار لهذه الجلسة فقط
+    }
+  }
 
   const kindParam = params.get('kind')
   const kindFilter = kindParam && kindParam in kindMap ? kindParam : null
@@ -71,9 +105,32 @@ export default function Devices() {
     )
   }, [devices, query, kindFilter, classFilter, locFilter])
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  // في الشبكة: بطاقة واحدة لكل موظف داخل إدارته (لا يتكرر الموظف)
+  const groups = useMemo(() => {
+    const map = new Map<string, EmployeeGroup>()
+    for (const d of filtered) {
+      const shared = d.classification === 'shared'
+      const employee = d.employee?.trim() || '—'
+      const key = `${shared ? 'shared' : employee}::${d.department}`
+      let g = map.get(key)
+      if (!g) {
+        g = { key, employee: shared ? 'أجهزة مشتركة' : employee, department: d.department, shared, devices: [] }
+        map.set(key, g)
+      }
+      g.devices.push(d)
+    }
+    return Array.from(map.values()).sort(
+      (a, b) => Number(a.shared) - Number(b.shared) || a.employee.localeCompare(b.employee, 'ar'),
+    )
+  }, [filtered])
+
+  const isGrid = view === 'grid'
+  const total = isGrid ? groups.length : filtered.length
+  const pageSize = isGrid ? GRID_PAGE_SIZE : PAGE_SIZE
+  const pageCount = Math.max(1, Math.ceil(total / pageSize))
   const current = Math.min(page, pageCount)
   const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+  const groupRows = groups.slice((current - 1) * GRID_PAGE_SIZE, current * GRID_PAGE_SIZE)
 
   return (
     <>
@@ -91,14 +148,43 @@ export default function Devices() {
       />
 
       <div className="mb-4 flex flex-col gap-3">
-        <SearchInput
-          value={query}
-          onChange={(v) => {
-            setQuery(v)
-            setPage(1)
-          }}
-          placeholder="ابحث بالاسم أو الرقم التسلسلي أو الموظف"
-        />
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <SearchInput
+              value={query}
+              onChange={(v) => {
+                setQuery(v)
+                setPage(1)
+              }}
+              placeholder="ابحث بالاسم أو الرقم التسلسلي أو الموظف"
+            />
+          </div>
+          <div
+            role="group"
+            aria-label="طريقة العرض"
+            className="flex shrink-0 items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5"
+          >
+            {([
+              { value: 'table', label: 'جدول', Icon: List },
+              { value: 'grid', label: 'بطاقات الموظفين', Icon: LayoutGrid },
+            ] as const).map(({ value, label, Icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={view === value}
+                title={label}
+                onClick={() => changeView(value)}
+                className={cx(
+                  'inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors',
+                  view === value ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                )}
+              >
+                <Icon className="size-4" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية حسب النوع">
           <FilterChip active={!kindFilter} onClick={() => setFilter('kind', null)}>
             كل الأنواع
@@ -131,6 +217,154 @@ export default function Devices() {
         </div>
       </div>
 
+      {isGrid ? (
+        <>
+          {dataLoading && devices.length === 0 ? (
+            <div className="overflow-hidden surface-card">
+              <ListSkeleton />
+            </div>
+          ) : groups.length === 0 ? (
+            <div className="surface-card px-6 py-14 text-center">
+              <p className="font-semibold">
+                {devices.length === 0 ? 'لم يُسجَّل أي جهاز بعد.' : 'لا توجد أجهزة تطابق البحث.'}
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                {devices.length === 0 ? 'أضف أول جهاز ليظهر هنا.' : 'غيّر كلمة البحث أو أزل الفلاتر.'}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {groupRows.map((g) => {
+                const isOpen = openGroup === g.key
+                const kinds = Array.from(new Set(g.devices.map((d) => d.kind)))
+                const GroupIcon = g.shared ? UsersRound : UserRound
+                return (
+                  <div
+                    key={g.key}
+                    className={cx(
+                      'overflow-hidden surface-card transition-[border-color,box-shadow]',
+                      isOpen ? 'border-slate-900 ring-1 ring-slate-900/10' : 'hover:shadow-md',
+                    )}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenGroup((cur) => (cur === g.key ? null : g.key))}
+                      className="w-full cursor-pointer p-4 text-start transition-colors hover:bg-slate-50/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                    >
+                      <div className="flex items-start gap-3">
+                        <span
+                          className={cx(
+                            'flex size-10 shrink-0 items-center justify-center rounded-full',
+                            g.shared ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-700',
+                          )}
+                        >
+                          <GroupIcon className="size-5" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate font-bold text-slate-900">
+                            <bdi>{g.employee}</bdi>
+                          </div>
+                          <div className="truncate text-xs text-slate-500">{g.department || '—'}</div>
+                        </div>
+                        <ChevronDown
+                          className={cx(
+                            'mt-1 size-4 shrink-0 text-slate-400 transition-transform duration-200',
+                            isOpen && 'rotate-180 text-slate-900',
+                          )}
+                        />
+                      </div>
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <span className="text-xs text-slate-600">
+                          <span className="text-lg font-extrabold tabular-nums text-slate-900">{g.devices.length}</span>{' '}
+                          {g.devices.length === 1 ? 'جهاز' : 'أجهزة'}
+                        </span>
+                        <span className="flex items-center gap-1" aria-hidden>
+                          {kinds.slice(0, 5).map((k) => {
+                            const KIcon = KIND_ICONS[kindMap[k]?.icon ?? 'other']
+                            return (
+                              <span
+                                key={k}
+                                title={kindMap[k]?.label ?? k}
+                                className="flex size-6 items-center justify-center rounded-md bg-slate-100 text-slate-600"
+                              >
+                                <KIcon className="size-3.5" />
+                              </span>
+                            )
+                          })}
+                        </span>
+                      </div>
+                    </button>
+
+                    {isOpen && (
+                      <ul className="page-transition divide-y divide-slate-200/80 border-t border-slate-200 bg-slate-50/70">
+                        {g.devices.map((d) => {
+                          const typeItem = kindMap[d.kind]
+                          const Icon = KIND_ICONS[typeItem?.icon ?? 'other']
+                          return (
+                            <li key={d.id} className="flex items-center gap-2 px-3 py-2.5">
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/devices/${d.id}`)}
+                                className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-start focus-visible:outline-2 focus-visible:outline-slate-900"
+                              >
+                                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-600 ring-1 ring-slate-200">
+                                  <Icon className="size-4" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block truncate text-xs font-bold text-slate-900">
+                                    <bdi>{d.name}</bdi>
+                                  </span>
+                                  <span className="block truncate text-[11px] text-slate-500">
+                                    {typeItem?.label ?? d.kind}، <bdi>{d.brand}</bdi>
+                                  </span>
+                                  <span dir="ltr" className="block truncate text-right font-mono text-[10px] text-slate-500">
+                                    {d.serialNumber}
+                                  </span>
+                                </span>
+                              </button>
+                              <Pill tone={(d.location ?? 'town') === 'field' ? 'amber' : 'slate'}>
+                                {DEVICE_LOCATIONS[d.location ?? 'town'].label}
+                              </Pill>
+                              {canManage && (
+                                <div className="flex shrink-0">
+                                  <IconButton label={`تعديل ${d.name}`} onClick={() => setEditing(d)}>
+                                    <Pencil className="size-4" />
+                                  </IconButton>
+                                  <IconButton
+                                    label={`حذف ${d.name}`}
+                                    className="hover:bg-red-50 hover:text-red-700"
+                                    onClick={() => setDeleting(d)}
+                                  >
+                                    <Trash2 className="size-4" />
+                                  </IconButton>
+                                </div>
+                              )}
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {groups.length > 0 && (
+            <div className="mt-4 overflow-hidden surface-card">
+              <Pagination
+                page={current}
+                pageCount={pageCount}
+                shown={groupRows.length}
+                total={groups.length}
+                noun="موظف"
+                onPage={setPage}
+              />
+            </div>
+          )}
+        </>
+      ) : (
       <div className="overflow-hidden surface-card">
         <div className="relative overflow-x-auto">
           <table className="w-full min-w-[620px] text-sm">
@@ -243,6 +477,7 @@ export default function Devices() {
           onPage={setPage}
         />
       </div>
+      )}
 
       <DeviceForm
         open={editing !== null}
