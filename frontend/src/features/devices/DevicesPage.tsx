@@ -136,9 +136,9 @@ export default function Devices() {
           <table className="w-full min-w-[620px] text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500">
               <tr>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">الموظف والإدارة</th>
                 <th scope="col" className="px-4 py-3 text-start font-semibold">الجهاز</th>
                 <th scope="col" className="px-4 py-3 text-start font-semibold">الرقم التسلسلي</th>
-                <th scope="col" className="px-4 py-3 text-start font-semibold">الموظف والإدارة</th>
                 <th scope="col" className="px-4 py-3 text-start font-semibold">الموقع</th>
                 <th scope="col" className="px-4 py-3 text-start font-semibold">التصنيف</th>
                 <th scope="col" className="px-4 py-3 text-end font-semibold">
@@ -157,6 +157,10 @@ export default function Devices() {
                     className="cursor-pointer transition-colors hover:bg-slate-50/70"
                   >
                     <td className="px-4 py-3">
+                      <div className="font-semibold text-slate-900">{d.employee || '—'}</div>
+                      <div className="text-xs text-slate-500">{d.department}</div>
+                    </td>
+                    <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
                           <Icon className="size-5" />
@@ -173,10 +177,6 @@ export default function Devices() {
                     </td>
                     <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-700">
                       <bdi>{d.serialNumber}</bdi>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="font-medium">{d.employee}</div>
-                      <div className="text-xs text-slate-500">{d.department}</div>
                     </td>
                     <td className="px-4 py-3">
                       <Pill tone={(d.location ?? 'town') === 'field' ? 'amber' : 'slate'}>
